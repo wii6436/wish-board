@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wish Board ✨ Nami 的願望清單板</title>
+
+  <!-- PWA 設定 -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#D4A373" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Wish Board" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans TC & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            muji: {
+              bg: '#FAF8F5',            // 暖米白紙張底色
+              card: '#FFFFFF',          // 純白卡片
+              border: '#EAE4DA',        // 柔和米灰邊框
+              text: '#4A433B',          // 溫潤深可可色文字
+              muted: '#8C8378',         // 次要灰褐色文字
+              wood: '#D4A373',          // 無印原木色
+              terracotta: '#C47C5A',    // 暖陶土紅（主要按鈕）
+              terracottaDark: '#AD6949',
+              sage: '#6B8E78',          // 柔和鼠尾草綠（每日成本 / 已實現）
+              sageLight: '#EBF2EE',
+              cream: '#F3EFE9',         // 淺米色標籤底
+              amberLight: '#FDF4E3',
+              amberText: '#9E7430'
+            }
+          },
+          fontFamily: {
+            sans: ['"Nunito"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(74, 67, 59, 0.06)',
+            card: '0 2px 10px -1px rgba(74, 67, 59, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #4A433B;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* 拖曳狀態樣式 */
+    .wish-card {
+      transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .wish-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+      border-style: dashed;
+      border-color: #D4A373;
+    }
+    .wish-card.drag-over {
+      border-color: #C47C5A;
+      box-shadow: 0 0 0 2px rgba(196, 124, 90, 0.25);
+      transform: translateY(2px);
+    }
+
+    /* 錄音呼吸動畫 */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.85; }
+      70% { transform: scale(1.3); opacity: 0; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+    .recording-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #E05A47;
+      animation: pulse-ring 1.4s infinite;
+    }
+
+    /* Modal 進場動畫 */
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate {
+      animation: modalSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    audio {
+      height: 36px;
+      border-radius: 999px;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-muji-border">
+    <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-2.5">
+      <div class="flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-muji-cream border border-muji-border flex items-center justify-center text-xl shadow-sm shrink-0">
+            🧸
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-muji-text truncate">
+              Wish Board ✨
+            </h1>
+            <p class="text-xs text-muji-muted font-medium truncate">
+              Nami 的願望清單板 · 離線試用版
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 備份設定切換按鈕 -->
+          <button
+            id="toggleBackupBarBtn"
+            type="button"
+            class="w-10 h-10 rounded-full bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text flex items-center justify-center transition active:scale-95"
+            title="備份與還原"
+            aria-label="備份與還原"
+          >
+            💾
+          </button>
+
+          <!-- 新增願望按鈕 -->
+          <button
+            id="openAddModalBtn"
+            type="button"
+            class="bg-muji-terracotta hover:bg-muji-terracottaDark active:scale-95 text-white font-bold text-sm px-4 py-2.5 rounded-full shadow-sm transition flex items-center gap-1.5"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>新增願望</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 可收合的「備份 / 還原」工具列 -->
+      <div id="backupBar" class="hidden mt-3 p-3 bg-white rounded-2xl border border-muji-border shadow-card flex flex-wrap items-center justify-between gap-2.5">
+        <div class="text-xs text-muji-muted flex items-center gap-1.5">
+          <span>🗄️</span>
+          <span>資料已安全存於本機 IndexedDB</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="exportBackupBtn"
+            type="button"
+            class="text-xs font-bold bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-3.5 py-2 rounded-full transition active:scale-95 flex items-center gap-1.5"
+          >
+            <span>📤</span>
+            <span>匯出備份</span>
+          </button>
+          <label class="cursor-pointer text-xs font-bold bg-muji-sageLight hover:bg-muji-sage/20 border border-muji-sage/30 text-muji-sage px-3.5 py-2 rounded-full transition active:scale-95 flex items-center gap-1.5">
+            <span>📥</span>
+            <span>匯入還原</span>
+            <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 雙分頁切換 Navigation Tabs -->
+      <nav class="mt-3 grid grid-cols-2 gap-1.5 bg-muji-cream p-1 rounded-2xl border border-muji-border/70">
+        <button
+          id="tabWishlistBtn"
+          type="button"
+          class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition"
+        >
+          <span>📝 願望清單</span>
+          <span id="wishlistBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button
+          id="tabAchievedBtn"
+          type="button"
+          class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition"
+        >
+          <span>🎉 已實現清單</span>
+          <span id="achievedBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-5 pb-20">
+    <!-- 動態統計卡片 -->
+    <section class="mb-5 bg-white rounded-2xl border border-muji-border p-3.5 shadow-card flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <div>
+          <span id="statCountLabel" class="block text-[11px] text-muji-muted font-medium">目前願望數</span>
+          <span id="statCountValue" class="text-lg font-bold text-muji-text">0 個</span>
+        </div>
+        <div class="h-7 w-px bg-muji-border"></div>
+        <div>
+          <span id="statPriceLabel" class="block text-[11px] text-muji-muted font-medium">全部預估金額</span>
+          <span id="statPriceValue" class="text-lg font-bold text-muji-terracotta">NT$ 0</span>
+        </div>
+      </div>
+      <div id="statHintPill" class="text-xs text-muji-muted bg-muji-cream px-3 py-1.5 rounded-full flex items-center gap-1.5">
+        <span>💡</span>
+        <span>長按拖曳或點選 ⬆️⬇️ 調整順序</span>
+      </div>
+    </section>
+
+    <!-- 卡片清單容器 -->
+    <div id="wishListContainer" class="space-y-4">
+      <!-- 由 JS 動態產生 -->
+    </div>
+
+    <!-- 空狀態提示 -->
+    <div id="emptyState" class="hidden text-center py-16 px-6 bg-white rounded-3xl border border-dashed border-muji-wood/60 mt-4">
+      <div id="emptyEmoji" class="text-5xl mb-3">🌱</div>
+      <h2 id="emptyTitle" class="text-base font-bold text-muji-text mb-1">願望清單還是空的喔！</h2>
+      <p id="emptyDesc" class="text-sm text-muji-muted mb-5">逛街看到喜歡的東西，拍張照、說說理由記錄下來吧。</p>
+      <button
+        id="emptyAddBtn"
+        type="button"
+        class="bg-muji-terracotta hover:bg-muji-terracottaDark text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-sm transition active:scale-95"
+      >
+        + 新增第一個願望
+      </button>
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="py-6 text-center text-xs text-muji-muted space-y-1">
+    <p>Wish Board · 用心挑選每一份喜歡的東西 🌿</p>
+    <p class="text-[11px] opacity-80">本機儲存：IndexedDB (WishBoardDB)</p>
+  </footer>
+
+  <!-- 新增 / 編輯願望 Modal -->
+  <div id="wishModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#4A433B]/40 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="modal-animate bg-muji-bg w-full sm:max-w-lg max-h-[92vh] sm:rounded-3xl rounded-t-3xl border border-muji-border shadow-2xl flex flex-col overflow-hidden">
+
+      <!-- Modal 標題列 -->
+      <div class="px-5 py-4 bg-white border-b border-muji-border flex items-center justify-between shrink-0">
+        <h2 id="modalTitle" class="text-lg font-bold text-muji-text flex items-center gap-2">
+          <span>✨</span> 新增願望
+        </h2>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="w-9 h-9 rounded-full bg-muji-cream hover:bg-muji-border/70 flex items-center justify-center text-muji-text transition active:scale-95"
+          aria-label="關閉"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal 表單內容 -->
+      <form id="wishForm" class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+        <input type="hidden" id="editId" />
+
+        <!-- 1. 拍照 / 上傳照片 -->
+        <div class="bg-white p-4 rounded-2xl border border-muji-border space-y-3">
+          <label class="block text-sm font-bold text-muji-text">
+            📸 拍下想買的東西
+          </label>
+          <div class="flex items-center gap-4">
+            <div id="photoPreviewBox" class="w-24 h-24 rounded-2xl bg-muji-cream border border-muji-border flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+              <span id="previewEmoji" class="text-4xl">🎁</span>
+              <img id="previewImg" src="" alt="預覽圖片" class="w-full h-full object-cover hidden" />
+            </div>
+
+            <div class="flex-1 space-y-2.5 min-w-0">
+              <div class="flex flex-wrap gap-2">
+                <label class="cursor-pointer bg-muji-text hover:opacity-90 active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-full inline-flex items-center gap-1.5 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>拍照 / 選照片</span>
+                  <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <button id="clearPhotoBtn" type="button" class="hidden text-xs font-bold text-muji-muted bg-muji-cream px-3 py-2.5 rounded-full hover:bg-muji-border/70 transition">
+                  清除照片
+                </button>
+              </div>
+              <p class="text-[11px] text-muji-muted">沒拍照也可以選可愛小圖示：</p>
+              <div class="flex gap-1.5 flex-wrap" id="presetIcons">
+                <button type="button" data-emoji="🚗" class="preset-emoji-btn w-8 h-8 rounded-xl bg-muji-cream hover:bg-muji-border/60 text-lg flex items-center justify-center transition">🚗</button>
+                <button type="button" data-emoji="🧸" class="preset-emoji-btn w-8 h-8 rounded-xl bg-muji-cream hover:bg-muji-border/60 text-lg flex items-center justify-center transition">🧸</button>
+                <button type="button" data-emoji="🎨" class="preset-emoji-btn w-8 h-8 rounded-xl bg-muji-cream hover:bg-muji-border/60 text-lg flex items-center justify-center transition">🎨</button>
+                <button type="button" data-emoji="🧩" class="preset-emoji-btn w-8 h-8 rounded-xl bg-muji-cream hover:bg-muji-border/60 text-lg flex items-center justify-center transition">🧩</button>
+                <button type="button" data-emoji="📚" class="preset-emoji-btn w-8 h-8 rounded-xl bg-muji-cream hover:bg-muji-border/60 text-lg flex items-center justify-center transition">📚</button>
+                <button type="button" data-emoji="🎁" class="preset-emoji-btn w-8 h-8 rounded-xl bg-muji-cream hover:bg-muji-border/60 text-lg flex items-center justify-center transition">🎁</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 商品名稱 -->
+        <div class="space-y-1.5">
+          <label for="itemName" class="block text-sm font-bold text-muji-text">
+            商品名稱 <span class="text-muji-terracotta">*</span>
+          </label>
+          <input
+            id="itemName"
+            type="text"
+            required
+            placeholder="例如：Tomica 消防雲梯車、草莓兔娃娃"
+            class="w-full px-4 py-3 rounded-2xl bg-white border border-muji-border text-sm text-muji-text placeholder:text-muji-muted/60 focus:outline-none focus:ring-2 focus:ring-muji-wood/50"
+          />
+        </div>
+
+        <!-- 3. 喜歡的三個理由 -->
+        <div class="bg-white p-4 rounded-2xl border border-muji-border space-y-2.5">
+          <label class="block text-sm font-bold text-muji-text">
+            💛 為什麼想要買它？（寫下三個理由）
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-muji-amberLight text-muji-amberText text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <input id="reason1" type="text" placeholder="理由一：例如顏色很漂亮..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-muji-bg border border-muji-border text-sm focus:outline-none focus:ring-2 focus:ring-muji-wood/50" />
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-muji-amberLight text-muji-amberText text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <input id="reason2" type="text" placeholder="理由二：例如可以跟別的玩具一起玩..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-muji-bg border border-muji-border text-sm focus:outline-none focus:ring-2 focus:ring-muji-wood/50" />
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-muji-amberLight text-muji-amberText text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <input id="reason3" type="text" placeholder="理由三：例如家裡沒有類似的..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-muji-bg border border-muji-border text-sm focus:outline-none focus:ring-2 focus:ring-muji-wood/50" />
+          </div>
+        </div>
+
+        <!-- 4. 語音紀錄 -->
+        <div class="bg-white p-4 rounded-2xl border border-muji-border space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-muji-text">
+              🎙️ Nami 的語音小紀錄
+            </label>
+            <span id="recordingStatus" class="text-xs font-bold text-muji-muted">未錄音</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="startRecordBtn"
+              type="button"
+              class="bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text font-bold text-xs px-4 py-2.5 rounded-full flex items-center gap-2 transition active:scale-95"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-[#E05A47]"></span>
+              <span>開始錄音</span>
+            </button>
+
+            <button
+              id="stopRecordBtn"
+              type="button"
+              class="hidden bg-[#E05A47] hover:opacity-90 text-white font-bold text-xs px-4 py-2.5 rounded-full flex items-center gap-2 transition active:scale-95"
+            >
+              <span class="relative w-2.5 h-2.5 rounded-full bg-white recording-dot"></span>
+              <span>停止錄音 (<span id="recordTimer">0:00</span>)</span>
+            </button>
+
+            <button
+              id="deleteAudioBtn"
+              type="button"
+              class="hidden text-xs font-bold text-[#C95242] bg-[#FDF1EE] px-3.5 py-2.5 rounded-full hover:bg-[#F9E1DC] transition"
+            >
+              刪除重錄
+            </button>
+          </div>
+
+          <div id="audioPreviewWrapper" class="hidden pt-1">
+            <audio id="audioPreview" controls class="w-full"></audio>
+          </div>
+
+          <p id="audioErrorMsg" class="hidden text-xs text-[#C95242] bg-[#FDF1EE] px-3 py-2 rounded-xl"></p>
+        </div>
+
+        <!-- 5. 價錢與預計玩多久 -> 即時計算每日成本 -->
+        <div class="bg-white p-4 rounded-2xl border border-muji-border space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="itemPrice" class="block text-xs font-bold text-muji-text">價錢 (NT$)</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-muji-muted">NT$</span>
+                <input
+                  id="itemPrice"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="250"
+                  class="w-full pl-11 pr-3.5 py-2.5 rounded-xl bg-muji-bg border border-muji-border text-sm font-bold text-muji-text focus:outline-none focus:ring-2 focus:ring-muji-wood/50"
+                />
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label for="durationDays" class="block text-xs font-bold text-muji-text">預計可以玩幾天？</label>
+              <div class="flex items-center gap-2">
+                <input
+                  id="durationDays"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="30"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-muji-bg border border-muji-border text-sm font-bold text-center text-muji-text focus:outline-none focus:ring-2 focus:ring-muji-wood/50"
+                />
+                <span class="text-xs font-bold text-muji-muted shrink-0">天</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5" id="durationChips">
+            <span class="text-[11px] text-muji-muted mr-1">快速選擇：</span>
+            <button type="button" data-days="7" class="duration-chip text-[11px] font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-2.5 py-1.5 rounded-full transition">7天</button>
+            <button type="button" data-days="30" class="duration-chip text-[11px] font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-2.5 py-1.5 rounded-full transition">30天</button>
+            <button type="button" data-days="90" class="duration-chip text-[11px] font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-2.5 py-1.5 rounded-full transition">90天</button>
+            <button type="button" data-days="180" class="duration-chip text-[11px] font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-2.5 py-1.5 rounded-full transition">180天</button>
+            <button type="button" data-days="365" class="duration-chip text-[11px] font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-2.5 py-1.5 rounded-full transition">365天</button>
+          </div>
+
+          <div class="bg-muji-sageLight border border-muji-sage/30 rounded-xl px-4 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-muji-sage flex items-center gap-1.5">
+              <span>🌿</span> 平均每日成本
+            </span>
+            <span id="dailyCostPreview" class="text-base font-extrabold text-muji-sage">
+              NT$ 0.0 / 天
+            </span>
+          </div>
+        </div>
+
+        <!-- 6. 預計收納位置 -->
+        <div class="space-y-2">
+          <label for="storageLocation" class="block text-sm font-bold text-muji-text">
+            📦 預計收納在什麼位置？
+          </label>
+          <input
+            id="storageLocation"
+            type="text"
+            placeholder="輸入位置或點選下方快速標籤..."
+            class="w-full px-4 py-2.5 rounded-2xl bg-white border border-muji-border text-sm text-muji-text placeholder:text-muji-muted/60 focus:outline-none focus:ring-2 focus:ring-muji-wood/50"
+          />
+          <div class="flex flex-wrap gap-1.5" id="locationChips">
+            <button type="button" class="location-chip text-xs font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-3 py-1.5 rounded-full transition">5F 遊戲室</button>
+            <button type="button" class="location-chip text-xs font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-3 py-1.5 rounded-full transition">樂高箱</button>
+            <button type="button" class="location-chip text-xs font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-3 py-1.5 rounded-full transition">玩偶區</button>
+            <button type="button" class="location-chip text-xs font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-3 py-1.5 rounded-full transition">Tomica車庫</button>
+            <button type="button" class="location-chip text-xs font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-3 py-1.5 rounded-full transition">手作區</button>
+            <button type="button" class="location-chip text-xs font-medium bg-muji-cream hover:bg-muji-border/70 border border-muji-border text-muji-text px-3 py-1.5 rounded-full transition">臥室</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Modal 底部按鈕 -->
+      <div class="px-5 py-3.5 bg-white border-t border-muji-border flex items-center justify-end gap-2.5 shrink-0">
+        <button
+          id="cancelModalBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-full text-sm font-bold text-muji-muted bg-muji-cream hover:bg-muji-border/70 transition active:scale-95"
+        >
+          取消
+        </button>
+        <button
+          id="saveWishBtn"
+          type="submit"
+          form="wishForm"
+          class="px-6 py-2.5 rounded-full text-sm font-bold text-white bg-muji-terracotta hover:bg-muji-terracottaDark shadow-sm transition active:scale-95"
+        >
+          儲存願望
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂刪除確認 Modal -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A433B]/40 backdrop-blur-[2px] p-4">
+    <div class="modal-animate bg-white w-full max-w-xs rounded-3xl border border-muji-border p-5 text-center shadow-xl space-y-4">
+      <div class="text-4xl">🗑️</div>
+      <div>
+        <h3 class="text-base font-bold text-muji-text">確定要移除這個項目嗎？</h3>
+        <p id="deleteTargetName" class="text-xs text-muji-muted mt-1"></p>
+      </div>
+      <div class="flex gap-2 justify-center">
+        <button id="cancelDeleteBtn" type="button" class="flex-1 py-2.5 rounded-full text-sm font-bold text-muji-muted bg-muji-cream hover:bg-muji-border/70 transition">
+          先留著
+        </button>
+        <button id="confirmDeleteBtn" type="button" class="flex-1 py-2.5 rounded-full text-sm font-bold text-white bg-[#C95242] hover:opacity-90 transition">
+          確定刪除
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 匯入還原模式選擇 Modal (合併 / 覆蓋) -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A433B]/40 backdrop-blur-[2px] p-4">
+    <div class="modal-animate bg-white w-full max-w-sm rounded-3xl border border-muji-border p-5 text-center shadow-xl space-y-4">
+      <div class="text-4xl">📥</div>
+      <div>
+        <h3 class="text-base font-bold text-muji-text">選擇匯入方式</h3>
+        <p id="importSummaryText" class="text-xs text-muji-muted mt-1"></p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="importMergeBtn" type="button" class="w-full py-2.5 rounded-full text-sm font-bold text-white bg-muji-sage hover:opacity-90 transition">
+          ➕ 合併到現有清單
+        </button>
+        <button id="importOverwriteBtn" type="button" class="w-full py-2.5 rounded-full text-sm font-bold text-white bg-muji-terracotta hover:bg-muji-terracottaDark transition">
+          🔄 覆蓋現有清單
+        </button>
+        <button id="importCancelBtn" type="button" class="w-full py-2.5 rounded-full text-sm font-bold text-muji-muted bg-muji-cream hover:bg-muji-border/70 transition">
+          取消
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 輕提示 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-muji-text text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PWA Service Worker 安全註冊
+    // =========================================================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // =========================================================================
+    // 2. IndexedDB 原生資料庫封裝 (WishBoardDB v1, store: wishes, keyPath: id)
+    // =========================================================================
+    const DB_NAME = 'WishBoardDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'wishes';
+    let dbInstance = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) {
+          resolve(dbInstance);
+          return;
+        }
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (event) => {
+          dbInstance = event.target.result;
+          resolve(dbInstance);
+        };
+        request.onerror = (event) => reject(event.target.error);
+      });
+    }
+
+    async function dbGetAll() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(item) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(item);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPutMany(list) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        list.forEach((item) => store.put(item));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDelete(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbClear() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // 預設種子資料（僅在資料庫完全空白時寫入一次）
+    const SEED_ITEMS = [
+      {
+        id: 'seed-wishlist-1',
+        name: 'Tomica 工程車',
+        photoBlob: null,
+        audioBlob: null,
+        emoji: '🚜',
+        reasons: [
+          '挖土機的手臂可以上下動，超級帥',
+          '可以跟家裡的小車車一起蓋房子',
+          '黃色很亮眼，放在車庫裡很好找'
+        ],
+        price: 195,
+        durationDays: 180,
+        storage: 'Tomica車庫',
+        sortOrder: 0,
+        achieved: false,
+        achievedDate: null,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'seed-achieved-1',
+        name: '絨毛小熊',
+        photoBlob: null,
+        audioBlob: null,
+        emoji: '🧸',
+        reasons: [
+          '摸起來超級軟綿綿，很舒服',
+          '睡覺的時候可以抱著一起睡',
+          '戴著咖啡色小領結很可愛'
+        ],
+        price: 480,
+        durationDays: 365,
+        storage: '玩偶區',
+        sortOrder: 1,
+        achieved: true,
+        achievedDate: new Date().toISOString().slice(0, 10),
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    // =========================================================================
+    // 3. 應用程式狀態與 Object URL 管理
+    // =========================================================================
+    let items = [];
+    let activeTab = 'wishlist'; // 'wishlist' | 'achieved'
+    let draggedId = null;
+    let deleteTargetId = null;
+    let pendingImportItems = null;
+
+    // 列表畫面用的 Object URL 集合（重繪前釋放避免記憶體洩漏）
+    let activeListObjectUrls = [];
+
+    // Modal 編輯中的暫存 Blob 與 Object URL
+    let currentPhotoBlob = null;
+    let currentPhotoUrl = '';
+    let currentEmoji = '🎁';
+    let currentAudioBlob = null;
+    let currentAudioUrl = '';
+
+    // 錄音器狀態
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordTimerInterval = null;
+    let recordSeconds = 0;
+
+    function revokeListObjectUrls() {
+      activeListObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+      activeListObjectUrls = [];
+    }
+
+    function createTrackedListUrl(blob) {
+      if (!blob) return '';
+      const url = URL.createObjectURL(blob);
+      activeListObjectUrls.push(url);
+      return url;
+    }
+
+    // =========================================================================
+    // 4. DOM 元素參考
+    // =========================================================================
+    const backupBar = document.getElementById('backupBar');
+    const toggleBackupBarBtn = document.getElementById('toggleBackupBarBtn');
+    const exportBackupBtn = document.getElementById('exportBackupBtn');
+    const importBackupInput = document.getElementById('importBackupInput');
+
+    const tabWishlistBtn = document.getElementById('tabWishlistBtn');
+    const tabAchievedBtn = document.getElementById('tabAchievedBtn');
+    const wishlistBadge = document.getElementById('wishlistBadge');
+    const achievedBadge = document.getElementById('achievedBadge');
+
+    const statCountLabel = document.getElementById('statCountLabel');
+    const statCountValue = document.getElementById('statCountValue');
+    const statPriceLabel = document.getElementById('statPriceLabel');
+    const statPriceValue = document.getElementById('statPriceValue');
+    const statHintPill = document.getElementById('statHintPill');
+
+    const wishListContainer = document.getElementById('wishListContainer');
+    const emptyState = document.getElementById('emptyState');
+    const emptyEmoji = document.getElementById('emptyEmoji');
+    const emptyTitle = document.getElementById('emptyTitle');
+    const emptyDesc = document.getElementById('emptyDesc');
+    const emptyAddBtn = document.getElementById('emptyAddBtn');
+
+    const wishModal = document.getElementById('wishModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const wishForm = document.getElementById('wishForm');
+    const editIdInput = document.getElementById('editId');
+
+    const photoInput = document.getElementById('photoInput');
+    const previewImg = document.getElementById('previewImg');
+    const previewEmoji = document.getElementById('previewEmoji');
+    const clearPhotoBtn = document.getElementById('clearPhotoBtn');
+
+    const itemNameInput = document.getElementById('itemName');
+    const reason1Input = document.getElementById('reason1');
+    const reason2Input = document.getElementById('reason2');
+    const reason3Input = document.getElementById('reason3');
+    const itemPriceInput = document.getElementById('itemPrice');
+    const durationDaysInput = document.getElementById('durationDays');
+    const dailyCostPreview = document.getElementById('dailyCostPreview');
+    const storageLocationInput = document.getElementById('storageLocation');
+
+    const startRecordBtn = document.getElementById('startRecordBtn');
+    const stopRecordBtn = document.getElementById('stopRecordBtn');
+    const deleteAudioBtn = document.getElementById('deleteAudioBtn');
+    const recordingStatus = document.getElementById('recordingStatus');
+    const recordTimerEl = document.getElementById('recordTimer');
+    const audioPreviewWrapper = document.getElementById('audioPreviewWrapper');
+    const audioPreview = document.getElementById('audioPreview');
+    const audioErrorMsg = document.getElementById('audioErrorMsg');
+
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteTargetName = document.getElementById('deleteTargetName');
+    const importModal = document.getElementById('importModal');
+    const importSummaryText = document.getElementById('importSummaryText');
+    const toastEl = document.getElementById('toast');
+
+    // =========================================================================
+    // 5. 工具函式
+    // =========================================================================
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2600);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function calculateDailyCost(price, days) {
+      const p = parseFloat(price) || 0;
+      const d = Math.max(parseFloat(days) || 1, 1);
+      return p / d;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[m]);
+    }
+
+    function compressImageToBlob(file, maxSize = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          const canvas = document.createElement('canvas');
+          let { width, height } = img;
+          if (width > height) {
+            if (width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            }
+          } else {
+            if (height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => (blob ? resolve(blob) : reject(new Error('圖片壓縮失敗'))),
+            'image/jpeg',
+            quality
+          );
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(objectUrl);
+          reject(err);
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        if (!blob) {
+          resolve(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function dataURLToBlob(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string') return null;
+      const res = await fetch(dataUrl);
+      return await res.blob();
+    }
+
+    function sortItems(list) {
+      return [...list].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    }
+
+    // =========================================================================
+    // 6. 資料載入與畫面渲染
+    // =========================================================================
+    async function loadFromDB() {
+      try {
+        let records = await dbGetAll();
+        if (records.length === 0) {
+          await dbPutMany(SEED_ITEMS);
+          records = [...SEED_ITEMS];
+        }
+        items = sortItems(records);
+      } catch (err) {
+        console.error('IndexedDB 讀取失敗:', err);
+        showToast('⚠️ 無法開啟本機資料庫');
+        items = [...SEED_ITEMS];
+      }
+    }
+
+    function updateTabUI(wishlistItems, achievedItems) {
+      wishlistBadge.textContent = wishlistItems.length;
+      achievedBadge.textContent = achievedItems.length;
+
+      if (activeTab === 'wishlist') {
+        tabWishlistBtn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-white text-muji-text shadow-sm';
+        wishlistBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-muji-terracotta text-white';
+
+        tabAchievedBtn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-muji-muted hover:text-muji-text';
+        achievedBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-muji-border text-muji-muted';
+
+        const sum = wishlistItems.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0);
+        statCountLabel.textContent = '目前願望數';
+        statCountValue.textContent = `${wishlistItems.length} 個`;
+        statPriceLabel.textContent = '全部預估金額';
+        statPriceValue.textContent = `NT$ ${sum.toLocaleString()}`;
+        statPriceValue.className = 'text-lg font-bold text-muji-terracotta';
+        statHintPill.innerHTML = '<span>💡</span><span>長按拖曳或點選 ⬆️⬇️ 調整順序</span>';
+      } else {
+        tabAchievedBtn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-white text-muji-sage shadow-sm';
+        achievedBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-muji-sage text-white';
+
+        tabWishlistBtn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-muji-muted hover:text-muji-text';
+        wishlistBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-muji-border text-muji-muted';
+
+        const sum = achievedItems.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0);
+        statCountLabel.textContent = '已實現數量';
+        statCountValue.textContent = `${achievedItems.length} 個`;
+        statPriceLabel.textContent = '累積花費金額';
+        statPriceValue.textContent = `NT$ ${sum.toLocaleString()}`;
+        statPriceValue.className = 'text-lg font-bold text-muji-sage';
+        statHintPill.innerHTML = '<span>🎉</span><span>一起回顧當初喜歡它的三個理由</span>';
+      }
+    }
+
+    function render() {
+      revokeListObjectUrls();
+
+      const sorted = sortItems(items);
+      const wishlistItems = sorted.filter((it) => !it.achieved);
+      const achievedItems = sorted.filter((it) => it.achieved);
+      const currentList = activeTab === 'wishlist' ? wishlistItems : achievedItems;
+
+      updateTabUI(wishlistItems, achievedItems);
+
+      if (currentList.length === 0) {
+        wishListContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        if (activeTab === 'wishlist') {
+          emptyEmoji.textContent = '🌱';
+          emptyTitle.textContent = '願望清單還是空的喔！';
+          emptyDesc.textContent = '逛街看到喜歡的東西，拍張照、說說理由記錄下來吧。';
+          emptyAddBtn.classList.remove('hidden');
+        } else {
+          emptyEmoji.textContent = '🎀';
+          emptyTitle.textContent = '還沒有已實現的願望';
+          emptyDesc.textContent = '當願望成真買回家後，點一下卡片上的「✓ 已實現」就可以收藏在這裡！';
+          emptyAddBtn.classList.add('hidden');
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      wishListContainer.innerHTML = '';
+
+      currentList.forEach((item, index) => {
+        const dailyCost = calculateDailyCost(item.price, item.durationDays);
+        const validReasons = (item.reasons || []).filter((r) => r && r.trim() !== '');
+        const isWishlist = activeTab === 'wishlist';
+
+        const card = document.createElement('article');
+        card.className = 'wish-card bg-white rounded-3xl border border-muji-border shadow-card p-4 relative select-none';
+        card.dataset.id = item.id;
+
+        if (isWishlist) {
+          card.draggable = true;
+          card.addEventListener('dragstart', handleDragStart);
+          card.addEventListener('dragover', handleDragOver);
+          card.addEventListener('dragleave', handleDragLeave);
+          card.addEventListener('drop', handleDrop);
+          card.addEventListener('dragend', handleDragEnd);
+        }
+
+        const photoUrl = item.photoBlob ? createTrackedListUrl(item.photoBlob) : '';
+        const audioUrl = item.audioBlob ? createTrackedListUrl(item.audioBlob) : '';
+
+        const photoHtml = photoUrl
+          ? `<img src="${photoUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
+          : `<span class="text-4xl">${item.emoji || '🎁'}</span>`;
+
+        const cornerBadgeHtml = isWishlist
+          ? `<span class="absolute -top-2 -left-2 min-w-[28px] h-7 px-1.5 rounded-full ${index === 0 ? 'bg-muji-terracotta' : 'bg-muji-text'} text-white text-xs font-extrabold flex items-center justify-center shadow-sm border-2 border-white">#${index + 1}</span>`
+          : `<span class="absolute -top-2 -left-2 w-7 h-7 rounded-full bg-muji-sage text-white text-xs font-extrabold flex items-center justify-center shadow-sm border-2 border-white">✓</span>`;
+
+        const achievedDateHtml = !isWishlist && item.achievedDate
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-muji-sageLight text-muji-sage border border-muji-sage/30 px-2.5 py-0.5 rounded-full mb-1.5">🎉 實現於 ${escapeHtml(item.achievedDate)}</span>`
+          : '';
+
+        const reorderBtnsHtml = isWishlist
+          ? `
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                data-action="up"
+                data-id="${item.id}"
+                ${index === 0 ? 'disabled' : ''}
+                class="w-9 h-9 rounded-full bg-muji-cream hover:bg-muji-border/70 disabled:opacity-30 flex items-center justify-center text-xs transition active:scale-90"
+                title="往上移"
+              >
+                ⬆️
+              </button>
+              <button
+                type="button"
+                data-action="down"
+                data-id="${item.id}"
+                ${index === currentList.length - 1 ? 'disabled' : ''}
+                class="w-9 h-9 rounded-full bg-muji-cream hover:bg-muji-border/70 disabled:opacity-30 flex items-center justify-center text-xs transition active:scale-90"
+                title="往下移"
+              >
+                ⬇️
+              </button>
+            </div>
+          `
+          : '';
+
+        const reasonsHtml = validReasons.length > 0
+          ? `
+            <details class="mt-3 group" ${!isWishlist ? 'open' : ''}>
+              <summary class="cursor-pointer list-none text-xs font-bold text-muji-muted hover:text-muji-text flex items-center gap-1 select-none">
+                <span class="transition-transform group-open:rotate-90 text-[10px]">▶</span>
+                <span>喜歡的三個理由 (${validReasons.length})</span>
+              </summary>
+              <ul class="mt-2 space-y-1.5 pl-1">
+                ${validReasons.map((r, i) => `
+                  <li class="text-xs text-muji-text flex items-start gap-2 bg-muji-bg rounded-xl px-2.5 py-1.5 border border-muji-border/60">
+                    <span class="w-4 h-4 rounded-full bg-muji-amberLight text-muji-amberText text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <span class="leading-relaxed">${escapeHtml(r)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </details>
+          `
+          : '';
+
+        const audioHtml = audioUrl
+          ? `
+            <div class="mt-3 pt-3 border-t border-muji-border/70 flex items-center gap-2">
+              <span class="text-xs font-bold text-muji-muted shrink-0">🎙️ 語音：</span>
+              <audio controls src="${audioUrl}" class="w-full max-w-[260px]"></audio>
+            </div>
+          `
+          : '';
+
+        const primaryToggleBtn = isWishlist
+          ? `
+            <button
+              type="button"
+              data-action="achieve"
+              data-id="${item.id}"
+              class="text-xs font-bold text-white bg-muji-sage hover:opacity-90 px-3.5 py-2 rounded-full shadow-sm transition active:scale-95"
+            >
+              ✓ 已實現
+            </button>
+          `
+          : `
+            <button
+              type="button"
+              data-action="restore"
+              data-id="${item.id}"
+              class="text-xs font-bold text-muji-text bg-muji-cream hover:bg-muji-border/70 border border-muji-border px-3.5 py-2 rounded-full transition active:scale-95"
+            >
+              ↩ 移回願望
+            </button>
+          `;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <div class="relative shrink-0">
+              <div class="w-20 h-20 rounded-2xl bg-muji-cream border border-muji-border flex items-center justify-center overflow-hidden">
+                ${photoHtml}
+              </div>
+              ${cornerBadgeHtml}
+            </div>
+
+            <div class="flex-1 min-w-0">
+              ${achievedDateHtml}
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base font-bold text-muji-text leading-snug break-words">
+                  ${escapeHtml(item.name)}
+                </h3>
+                ${reorderBtnsHtml}
+              </div>
+
+              <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                <span class="text-sm font-extrabold ${isWishlist ? 'text-muji-terracotta' : 'text-muji-sage'}">
+                  NT$ ${(parseFloat(item.price) || 0).toLocaleString()}
+                </span>
+                <span class="text-[11px] font-bold bg-muji-sageLight text-muji-sage border border-muji-sage/25 px-2.5 py-0.5 rounded-full">
+                  每日 NT$ ${dailyCost.toFixed(1)}
+                </span>
+                <span class="text-[11px] text-muji-muted">
+                  (預計玩 ${item.durationDays} 天)
+                </span>
+              </div>
+
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                ${item.storage
+                  ? `<span class="text-[11px] font-medium bg-muji-cream border border-muji-border text-muji-text px-2.5 py-1 rounded-full">📦 ${escapeHtml(item.storage)}</span>`
+                  : `<span></span>`
+                }
+
+                <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+                  ${primaryToggleBtn}
+                  <button
+                    type="button"
+                    data-action="edit"
+                    data-id="${item.id}"
+                    class="text-xs font-bold text-muji-text bg-muji-cream hover:bg-muji-border/70 px-3 py-2 rounded-full transition active:scale-95"
+                  >
+                    編輯
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-id="${item.id}"
+                    class="text-xs font-bold text-[#C95242] bg-[#FDF1EE] hover:bg-[#F9E1DC] px-3 py-2 rounded-full transition active:scale-95"
+                  >
+                    刪除
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${reasonsHtml}
+          ${audioHtml}
+        `;
+
+        wishListContainer.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 7. 拖曳排序與按鈕排序 (同步更新 IndexedDB sortOrder)
+    // =========================================================================
+    async function persistSortOrders() {
+      const updates = items.map((item, idx) => {
+        item.sortOrder = idx;
+        return item;
+      });
+      await dbPutMany(updates);
+    }
+
+    function handleDragStart(e) {
+      draggedId = this.dataset.id;
+      this.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', draggedId);
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      if (this.dataset.id !== draggedId) {
+        this.classList.add('drag-over');
+      }
+    }
+
+    function handleDragLeave() {
+      this.classList.remove('drag-over');
+    }
+
+    async function handleDrop(e) {
+      e.preventDefault();
+      this.classList.remove('drag-over');
+      const targetId = this.dataset.id;
+      if (!draggedId || draggedId === targetId) return;
+
+      const sorted = sortItems(items);
+      const fromIdx = sorted.findIndex((it) => it.id === draggedId);
+      const toIdx = sorted.findIndex((it) => it.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = sorted.splice(fromIdx, 1);
+      sorted.splice(toIdx, 0, moved);
+      items = sorted;
+      await persistSortOrders();
+      render();
+      showToast('已調整願望順序 ✨');
+    }
+
+    function handleDragEnd() {
+      this.classList.remove('dragging');
+      document.querySelectorAll('.wish-card').forEach((c) => c.classList.remove('drag-over'));
+      draggedId = null;
+    }
+
+    async function moveWishlistItem(id, direction) {
+      const sorted = sortItems(items);
+      const wishlistIds = sorted.filter((it) => !it.achieved).map((it) => it.id);
+      const pos = wishlistIds.indexOf(id);
+      const swapPos = pos + direction;
+      if (pos === -1 || swapPos < 0 || swapPos >= wishlistIds.length) return;
+
+      const targetId = wishlistIds[swapPos];
+      const idxA = sorted.findIndex((it) => it.id === id);
+      const idxB = sorted.findIndex((it) => it.id === targetId);
+      [sorted[idxA], sorted[idxB]] = [sorted[idxB], sorted[idxA]];
+      items = sorted;
+      await persistSortOrders();
+      render();
+    }
+
+    // =========================================================================
+    // 8. 匯出 / 匯入 JSON 備份 (含 Blob <-> Base64 DataURL 轉換)
+    // =========================================================================
+    toggleBackupBarBtn.addEventListener('click', () => {
+      backupBar.classList.toggle('hidden');
+    });
+
+    exportBackupBtn.addEventListener('click', async () => {
+      try {
+        showToast('正在打包備份檔案...');
+        const exportedItems = [];
+        for (const it of sortItems(items)) {
+          exportedItems.push({
+            id: it.id,
+            name: it.name,
+            emoji: it.emoji || '🎁',
+            reasons: it.reasons || ['', '', ''],
+            price: it.price || 0,
+            durationDays: it.durationDays || 30,
+            storage: it.storage || '',
+            sortOrder: it.sortOrder ?? 0,
+            achieved: Boolean(it.achieved),
+            achievedDate: it.achievedDate || null,
+            createdAt: it.createdAt || new Date().toISOString(),
+            photoDataUrl: await blobToDataURL(it.photoBlob),
+            audioDataUrl: await blobToDataURL(it.audioBlob)
+          });
+        }
+
+        const payload = {
+          app: 'WishBoard',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          items: exportedItems
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wish-board-backup-${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已匯出備份 JSON 📤');
+      } catch (err) {
+        console.error('匯出失敗:', err);
+        showToast('⚠️ 匯出失敗，請再試一次');
+      }
+    });
+
+    importBackupInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const rawItems = Array.isArray(parsed) ? parsed : parsed.items;
+        if (!Array.isArray(rawItems)) {
+          throw new Error('無效的備份格式');
+        }
+
+        pendingImportItems = [];
+        for (let i = 0; i < rawItems.length; i++) {
+          const r = rawItems[i];
+          const photoBlob = await dataURLToBlob(r.photoDataUrl);
+          const audioBlob = await dataURLToBlob(r.audioDataUrl);
+          pendingImportItems.push({
+            id: r.id || `wish-${Date.now()}-${i}`,
+            name: r.name || '未命名願望',
+            photoBlob,
+            audioBlob,
+            emoji: r.emoji || '🎁',
+            reasons: Array.isArray(r.reasons) ? r.reasons.slice(0, 3) : ['', '', ''],
+            price: parseFloat(r.price) || 0,
+            durationDays: Math.max(parseFloat(r.durationDays) || 1, 1),
+            storage: r.storage || '',
+            sortOrder: typeof r.sortOrder === 'number' ? r.sortOrder : i,
+            achieved: Boolean(r.achieved),
+            achievedDate: r.achievedDate || null,
+            createdAt: r.createdAt || new Date().toISOString()
+          });
+        }
+
+        importSummaryText.textContent = `偵測到 ${pendingImportItems.length} 筆資料，請問要合併到現有清單，還是覆蓋全部？`;
+        importModal.classList.remove('hidden');
+        importModal.classList.add('flex');
+      } catch (err) {
+        console.error('匯入解析失敗:', err);
+        showToast('⚠️ 備份檔案格式不正確');
+      } finally {
+        importBackupInput.value = '';
+      }
+    });
+
+    function closeImportModal() {
+      pendingImportItems = null;
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+    }
+
+    document.getElementById('importCancelBtn').addEventListener('click', closeImportModal);
+
+    document.getElementById('importMergeBtn').addEventListener('click', async () => {
+      if (!pendingImportItems) return;
+      try {
+        await dbPutMany(pendingImportItems);
+        await loadFromDB();
+        render();
+        showToast(`已合併 ${pendingImportItems.length} 筆資料 🎉`);
+      } catch (err) {
+        console.error(err);
+        showToast('⚠️ 合併失敗');
+      } finally {
+        closeImportModal();
+      }
+    });
+
+    document.getElementById('importOverwriteBtn').addEventListener('click', async () => {
+      if (!pendingImportItems) return;
+      try {
+        await dbClear();
+        await dbPutMany(pendingImportItems);
+        await loadFromDB();
+        render();
+        showToast(`已覆蓋還原 ${pendingImportItems.length} 筆資料 🔄`);
+      } catch (err) {
+        console.error(err);
+        showToast('⚠️ 覆蓋失敗');
+      } finally {
+        closeImportModal();
+      }
+    });
+
+    // =========================================================================
+    // 9. 清單按鈕點擊代理
+    // =========================================================================
+    wishListContainer.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === 'up') {
+        await moveWishlistItem(id, -1);
+      } else if (action === 'down') {
+        await moveWishlistItem(id, 1);
+      } else if (action === 'achieve') {
+        const target = items.find((it) => it.id === id);
+        if (target) {
+          target.achieved = true;
+          target.achievedDate = getTodayISO();
+          await dbPut(target);
+          render();
+          showToast(`恭喜！「${target.name}」已移到已實現清單 🎉`);
+        }
+      } else if (action === 'restore') {
+        const target = items.find((it) => it.id === id);
+        if (target) {
+          target.achieved = false;
+          target.achievedDate = null;
+          await dbPut(target);
+          render();
+          showToast(`已將「${target.name}」移回願望清單 📝`);
+        }
+      } else if (action === 'edit') {
+        openModal(id);
+      } else if (action === 'delete') {
+        openDeleteModal(id);
+      }
+    });
+
+    tabWishlistBtn.addEventListener('click', () => {
+      activeTab = 'wishlist';
+      render();
+    });
+
+    tabAchievedBtn.addEventListener('click', () => {
+      activeTab = 'achieved';
+      render();
+    });
+
+    // =========================================================================
+    // 10. 新增 / 編輯 Modal 與預覽管理
+    // =========================================================================
+    function updateModalPhotoPreview() {
+      if (currentPhotoUrl) {
+        URL.revokeObjectURL(currentPhotoUrl);
+        currentPhotoUrl = '';
+      }
+      if (currentPhotoBlob) {
+        currentPhotoUrl = URL.createObjectURL(currentPhotoBlob);
+        previewImg.src = currentPhotoUrl;
+        previewImg.classList.remove('hidden');
+        previewEmoji.classList.add('hidden');
+        clearPhotoBtn.classList.remove('hidden');
+      } else {
+        previewImg.src = '';
+        previewImg.classList.add('hidden');
+        previewEmoji.textContent = currentEmoji;
+        previewEmoji.classList.remove('hidden');
+        clearPhotoBtn.classList.add('hidden');
+      }
+    }
+
+    function updateLiveDailyCost() {
+      const cost = calculateDailyCost(itemPriceInput.value, durationDaysInput.value);
+      dailyCostPreview.textContent = `NT$ ${cost.toFixed(1)} / 天`;
+    }
+
+    function resetAudioUI() {
+      stopRecordingIfActive();
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = '';
+      }
+      audioErrorMsg.classList.add('hidden');
+      startRecordBtn.classList.remove('hidden');
+      stopRecordBtn.classList.add('hidden');
+
+      if (currentAudioBlob) {
+        currentAudioUrl = URL.createObjectURL(currentAudioBlob);
+        audioPreview.src = currentAudioUrl;
+        audioPreviewWrapper.classList.remove('hidden');
+        deleteAudioBtn.classList.remove('hidden');
+        recordingStatus.textContent = '已錄製完成 ✓';
+        recordingStatus.className = 'text-xs font-bold text-muji-sage';
+      } else {
+        audioPreview.src = '';
+        audioPreviewWrapper.classList.add('hidden');
+        deleteAudioBtn.classList.add('hidden');
+        recordingStatus.textContent = '未錄音';
+        recordingStatus.className = 'text-xs font-bold text-muji-muted';
+      }
+    }
+
+    function openModal(id = null) {
+      wishForm.reset();
+      if (id) {
+        const item = items.find((w) => w.id === id);
+        if (!item) return;
+        modalTitle.innerHTML = '<span>✏️</span> 編輯願望';
+        editIdInput.value = item.id;
+        itemNameInput.value = item.name || '';
+        reason1Input.value = (item.reasons && item.reasons[0]) || '';
+        reason2Input.value = (item.reasons && item.reasons[1]) || '';
+        reason3Input.value = (item.reasons && item.reasons[2]) || '';
+        itemPriceInput.value = item.price || '';
+        durationDaysInput.value = item.durationDays || 30;
+        storageLocationInput.value = item.storage || '';
+        currentPhotoBlob = item.photoBlob || null;
+        currentEmoji = item.emoji || '🎁';
+        currentAudioBlob = item.audioBlob || null;
+      } else {
+        modalTitle.innerHTML = '<span>✨</span> 新增願望';
+        editIdInput.value = '';
+        durationDaysInput.value = 30;
+        currentPhotoBlob = null;
+        currentEmoji = '🎁';
+        currentAudioBlob = null;
+      }
+
+      updateModalPhotoPreview();
+      updateLiveDailyCost();
+      resetAudioUI();
+      wishModal.classList.remove('hidden');
+      wishModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      stopRecordingIfActive();
+      if (currentPhotoUrl) {
+        URL.revokeObjectURL(currentPhotoUrl);
+        currentPhotoUrl = '';
+      }
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = '';
+      }
+      wishModal.classList.add('hidden');
+      wishModal.classList.remove('flex');
+    }
+
+    // 刪除確認 Modal
+    function openDeleteModal(id) {
+      const item = items.find((w) => w.id === id);
+      if (!item) return;
+      deleteTargetId = id;
+      deleteTargetName.textContent = `「${item.name}」`;
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      deleteTargetId = null;
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+
+    document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (deleteTargetId) {
+        await dbDelete(deleteTargetId);
+        items = items.filter((w) => w.id !== deleteTargetId);
+        render();
+        showToast('已移除項目');
+      }
+      closeDeleteModal();
+    });
+
+    // 拍照、圖示、快速天數與收納位置
+    photoInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        currentPhotoBlob = await compressImageToBlob(file);
+        updateModalPhotoPreview();
+      } catch (err) {
+        console.error(err);
+        showToast('照片讀取失敗，請再試一次');
+      }
+    });
+
+    clearPhotoBtn.addEventListener('click', () => {
+      currentPhotoBlob = null;
+      photoInput.value = '';
+      updateModalPhotoPreview();
+    });
+
+    document.getElementById('presetIcons').addEventListener('click', (e) => {
+      const btn = e.target.closest('.preset-emoji-btn');
+      if (!btn) return;
+      currentEmoji = btn.dataset.emoji;
+      currentPhotoBlob = null;
+      photoInput.value = '';
+      updateModalPhotoPreview();
+    });
+
+    document.getElementById('durationChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.duration-chip');
+      if (!chip) return;
+      durationDaysInput.value = chip.dataset.days;
+      updateLiveDailyCost();
+    });
+
+    document.getElementById('locationChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.location-chip');
+      if (!chip) return;
+      storageLocationInput.value = chip.textContent.trim();
+    });
+
+    itemPriceInput.addEventListener('input', updateLiveDailyCost);
+    durationDaysInput.addEventListener('input', updateLiveDailyCost);
+
+    // =========================================================================
+    // 11. 語音錄音 (MediaRecorder 直接儲存 Blob)
+    // =========================================================================
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function stopRecordingIfActive() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      }
+      clearInterval(recordTimerInterval);
+    }
+
+    startRecordBtn.addEventListener('click', async () => {
+      audioErrorMsg.classList.add('hidden');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        audioErrorMsg.textContent = '目前裝置或瀏覽器不支援錄音功能。';
+        audioErrorMsg.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          currentAudioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          stream.getTracks().forEach((track) => track.stop());
+          resetAudioUI();
+        };
+
+        mediaRecorder.start();
+        recordSeconds = 0;
+        recordTimerEl.textContent = '0:00';
+        recordTimerInterval = setInterval(() => {
+          recordSeconds += 1;
+          recordTimerEl.textContent = formatTime(recordSeconds);
+        }, 1000);
+
+        startRecordBtn.classList.add('hidden');
+        stopRecordBtn.classList.remove('hidden');
+        deleteAudioBtn.classList.add('hidden');
+        recordingStatus.textContent = '錄音中...';
+        recordingStatus.className = 'text-xs font-bold text-[#E05A47]';
+      } catch (err) {
+        console.error('麥克風權限錯誤:', err);
+        audioErrorMsg.textContent = '無法使用麥克風，請確認瀏覽器已允許麥克風權限（並使用 HTTPS 網址）。';
+        audioErrorMsg.classList.remove('hidden');
+      }
+    });
+
+    stopRecordBtn.addEventListener('click', stopRecordingIfActive);
+
+    deleteAudioBtn.addEventListener('click', () => {
+      currentAudioBlob = null;
+      resetAudioUI();
+    });
+
+    // =========================================================================
+    // 12. 表單送出儲存至 IndexedDB
+    // =========================================================================
+    wishForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = itemNameInput.value.trim();
+      if (!name) return;
+
+      const existingId = editIdInput.value;
+      const existingItem = existingId ? items.find((w) => w.id === existingId) : null;
+      const maxOrder = items.reduce((max, it) => Math.max(max, it.sortOrder ?? 0), -1);
+
+      const payload = {
+        id: existingId || `wish-${Date.now()}`,
+        name,
+        photoBlob: currentPhotoBlob,
+        audioBlob: currentAudioBlob,
+        emoji: currentEmoji,
+        reasons: [
+          reason1Input.value.trim(),
+          reason2Input.value.trim(),
+          reason3Input.value.trim()
+        ],
+        price: parseFloat(itemPriceInput.value) || 0,
+        durationDays: Math.max(parseFloat(durationDaysInput.value) || 1, 1),
+        storage: storageLocationInput.value.trim(),
+        sortOrder: existingItem ? existingItem.sortOrder : maxOrder + 1,
+        achieved: existingItem ? existingItem.achieved : false,
+        achievedDate: existingItem ? existingItem.achievedDate : null,
+        createdAt: existingItem ? existingItem.createdAt : new Date().toISOString()
+      };
+
+      try {
+        await dbPut(payload);
+        if (existingItem) {
+          const idx = items.findIndex((w) => w.id === existingId);
+          if (idx !== -1) items[idx] = payload;
+          showToast('已更新內容 ✨');
+        } else {
+          items.push(payload);
+          activeTab = 'wishlist';
+          showToast('已加入願望清單 🎉');
+        }
+        render();
+        closeModal();
+      } catch (err) {
+        console.error('儲存失敗:', err);
+        showToast('⚠️ 儲存失敗，請再試一次');
+      }
+    });
+
+    // 開關 Modal 監聽
+    document.getElementById('openAddModalBtn').addEventListener('click', () => openModal(null));
+    emptyAddBtn.addEventListener('click', () => openModal(null));
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+    wishModal.addEventListener('click', (e) => {
+      if (e.target === wishModal) closeModal();
+    });
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+    importModal.addEventListener('click', (e) => {
+      if (e.target === importModal) closeImportModal();
+    });
+
+    // =========================================================================
+    // 13. 初始化
+    // =========================================================================
+    (async function init() {
+      await loadFromDB();
+      render();
+    })();
+  </script>
+</body>
+</html>
