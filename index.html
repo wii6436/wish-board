@@ -26,17 +26,17 @@
         extend: {
           colors: {
             muji: {
-              bg: '#FAF8F5',            // 暖米白紙張底色
-              card: '#FFFFFF',          // 純白卡片
-              border: '#EAE4DA',        // 柔和米灰邊框
-              text: '#4A433B',          // 溫潤深可可色文字
-              muted: '#8C8378',         // 次要灰褐色文字
-              wood: '#D4A373',          // 無印原木色
-              terracotta: '#C47C5A',    // 暖陶土紅（主要按鈕）
+              bg: '#FAF8F5',
+              card: '#FFFFFF',
+              border: '#EAE4DA',
+              text: '#4A433B',
+              muted: '#8C8378',
+              wood: '#D4A373',
+              terracotta: '#C47C5A',
               terracottaDark: '#AD6949',
-              sage: '#6B8E78',          // 柔和鼠尾草綠（每日成本 / 已實現）
+              sage: '#6B8E78',
               sageLight: '#EBF2EE',
-              cream: '#F3EFE9',         // 淺米色標籤底
+              cream: '#F3EFE9',
               amberLight: '#FDF4E3',
               amberText: '#9E7430'
             }
@@ -61,7 +61,6 @@
       overscroll-behavior-y: contain;
     }
 
-    /* 拖曳狀態樣式 */
     .wish-card {
       transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
     }
@@ -77,7 +76,6 @@
       transform: translateY(2px);
     }
 
-    /* 錄音呼吸動畫 */
     @keyframes pulse-ring {
       0% { transform: scale(0.85); opacity: 0.85; }
       70% { transform: scale(1.3); opacity: 0; }
@@ -92,7 +90,6 @@
       animation: pulse-ring 1.4s infinite;
     }
 
-    /* Modal 進場動畫 */
     @keyframes modalSlideUp {
       from { opacity: 0; transform: translateY(24px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -137,7 +134,6 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- 備份設定切換按鈕 -->
           <button
             id="toggleBackupBarBtn"
             type="button"
@@ -148,7 +144,6 @@
             💾
           </button>
 
-          <!-- 新增願望按鈕 -->
           <button
             id="openAddModalBtn"
             type="button"
@@ -162,7 +157,7 @@
         </div>
       </div>
 
-      <!-- 可收合的「備份 / 還原」工具列 -->
+      <!-- 可收合的備份 / 還原工具列 -->
       <div id="backupBar" class="hidden mt-3 p-3 bg-white rounded-2xl border border-muji-border shadow-card flex flex-wrap items-center justify-between gap-2.5">
         <div class="text-xs text-muji-muted flex items-center gap-1.5">
           <span>🗄️</span>
@@ -209,7 +204,6 @@
 
   <!-- 主要內容區 -->
   <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-5 pb-20">
-    <!-- 動態統計卡片 -->
     <section class="mb-5 bg-white rounded-2xl border border-muji-border p-3.5 shadow-card flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-4">
         <div>
@@ -228,12 +222,8 @@
       </div>
     </section>
 
-    <!-- 卡片清單容器 -->
-    <div id="wishListContainer" class="space-y-4">
-      <!-- 由 JS 動態產生 -->
-    </div>
+    <div id="wishListContainer" class="space-y-4"></div>
 
-    <!-- 空狀態提示 -->
     <div id="emptyState" class="hidden text-center py-16 px-6 bg-white rounded-3xl border border-dashed border-muji-wood/60 mt-4">
       <div id="emptyEmoji" class="text-5xl mb-3">🌱</div>
       <h2 id="emptyTitle" class="text-base font-bold text-muji-text mb-1">願望清單還是空的喔！</h2>
@@ -248,7 +238,6 @@
     </div>
   </main>
 
-  <!-- 頁尾 -->
   <footer class="py-6 text-center text-xs text-muji-muted space-y-1">
     <p>Wish Board · 用心挑選每一份喜歡的東西 🌿</p>
     <p class="text-[11px] opacity-80">本機儲存：IndexedDB (WishBoardDB)</p>
@@ -258,7 +247,6 @@
   <div id="wishModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#4A433B]/40 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="modal-animate bg-muji-bg w-full sm:max-w-lg max-h-[92vh] sm:rounded-3xl rounded-t-3xl border border-muji-border shadow-2xl flex flex-col overflow-hidden">
 
-      <!-- Modal 標題列 -->
       <div class="px-5 py-4 bg-white border-b border-muji-border flex items-center justify-between shrink-0">
         <h2 id="modalTitle" class="text-lg font-bold text-muji-text flex items-center gap-2">
           <span>✨</span> 新增願望
@@ -275,11 +263,10 @@
         </button>
       </div>
 
-      <!-- Modal 表單內容 -->
       <form id="wishForm" class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
         <input type="hidden" id="editId" />
 
-        <!-- 1. 拍照 / 上傳照片 -->
+        <!-- 1. 拍照 / 相簿選照片 -->
         <div class="bg-white p-4 rounded-2xl border border-muji-border space-y-3">
           <label class="block text-sm font-bold text-muji-text">
             📸 拍下想買的東西
@@ -297,9 +284,15 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                  <span>拍照 / 選照片</span>
+                  <span>拍照</span>
                   <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" />
                 </label>
+
+                <label class="cursor-pointer bg-muji-cream hover:bg-muji-border/70 active:scale-95 text-muji-text border border-muji-border text-xs font-bold px-3.5 py-2.5 rounded-full inline-flex items-center gap-1.5 transition">
+                  <span>🖼️ 從相簿選</span>
+                  <input id="galleryInput" type="file" accept="image/*" class="hidden" />
+                </label>
+
                 <button id="clearPhotoBtn" type="button" class="hidden text-xs font-bold text-muji-muted bg-muji-cream px-3 py-2.5 rounded-full hover:bg-muji-border/70 transition">
                   清除照片
                 </button>
@@ -394,7 +387,7 @@
           <p id="audioErrorMsg" class="hidden text-xs text-[#C95242] bg-[#FDF1EE] px-3 py-2 rounded-xl"></p>
         </div>
 
-        <!-- 5. 價錢與預計玩多久 -> 即時計算每日成本 -->
+        <!-- 5. 價錢與預計玩多久 -->
         <div class="bg-white p-4 rounded-2xl border border-muji-border space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
@@ -469,7 +462,6 @@
         </div>
       </form>
 
-      <!-- Modal 底部按鈕 -->
       <div class="px-5 py-3.5 bg-white border-t border-muji-border flex items-center justify-end gap-2.5 shrink-0">
         <button
           id="cancelModalBtn"
@@ -490,7 +482,7 @@
     </div>
   </div>
 
-  <!-- 自訂刪除確認 Modal -->
+  <!-- 刪除確認 Modal -->
   <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A433B]/40 backdrop-blur-[2px] p-4">
     <div class="modal-animate bg-white w-full max-w-xs rounded-3xl border border-muji-border p-5 text-center shadow-xl space-y-4">
       <div class="text-4xl">🗑️</div>
@@ -509,7 +501,7 @@
     </div>
   </div>
 
-  <!-- 匯入還原模式選擇 Modal (合併 / 覆蓋) -->
+  <!-- 匯入還原模式選擇 Modal -->
   <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A433B]/40 backdrop-blur-[2px] p-4">
     <div class="modal-animate bg-white w-full max-w-sm rounded-3xl border border-muji-border p-5 text-center shadow-xl space-y-4">
       <div class="text-4xl">📥</div>
@@ -531,22 +523,15 @@
     </div>
   </div>
 
-  <!-- Toast 輕提示 -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-muji-text text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script>
-    // =========================================================================
-    // 1. PWA Service Worker 安全註冊
-    // =========================================================================
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    // =========================================================================
-    // 2. IndexedDB 原生資料庫封裝 (WishBoardDB v1, store: wishes, keyPath: id)
-    // =========================================================================
     const DB_NAME = 'WishBoardDB';
     const DB_VERSION = 1;
     const STORE_NAME = 'wishes';
@@ -554,10 +539,7 @@
 
     function openDB() {
       return new Promise((resolve, reject) => {
-        if (dbInstance) {
-          resolve(dbInstance);
-          return;
-        }
+        if (dbInstance) return resolve(dbInstance);
         const request = indexedDB.open(DB_NAME, DB_VERSION);
         request.onupgradeneeded = (event) => {
           const db = event.target.result;
@@ -577,8 +559,7 @@
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.getAll();
+        const req = tx.objectStore(STORE_NAME).getAll();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
       });
@@ -588,8 +569,7 @@
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.put(item);
+        const req = tx.objectStore(STORE_NAME).put(item);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
@@ -610,8 +590,7 @@
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.delete(id);
+        const req = tx.objectStore(STORE_NAME).delete(id);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
@@ -621,14 +600,12 @@
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.clear();
+        const req = tx.objectStore(STORE_NAME).clear();
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
     }
 
-    // 預設種子資料（僅在資料庫完全空白時寫入一次）
     const SEED_ITEMS = [
       {
         id: 'seed-wishlist-1',
@@ -670,50 +647,31 @@
       }
     ];
 
-    // =========================================================================
-    // 3. 應用程式狀態與 Object URL 管理
-    // =========================================================================
     let items = [];
-    let activeTab = 'wishlist'; // 'wishlist' | 'achieved'
+    let activeTab = 'wishlist';
     let draggedId = null;
     let deleteTargetId = null;
     let pendingImportItems = null;
-
-    // 列表畫面用的 Object URL 集合（重繪前釋放避免記憶體洩漏）
     let activeListObjectUrls = [];
 
-    // Modal 編輯中的暫存 Blob 與 Object URL
     let currentPhotoBlob = null;
     let currentPhotoUrl = '';
     let currentEmoji = '🎁';
     let currentAudioBlob = null;
     let currentAudioUrl = '';
 
-    // 錄音器狀態
     let mediaRecorder = null;
     let audioChunks = [];
     let recordTimerInterval = null;
     let recordSeconds = 0;
 
-    function revokeListObjectUrls() {
-      activeListObjectUrls.forEach((url) => URL.revokeObjectURL(url));
-      activeListObjectUrls = [];
-    }
-
-    function createTrackedListUrl(blob) {
-      if (!blob) return '';
-      const url = URL.createObjectURL(blob);
-      activeListObjectUrls.push(url);
-      return url;
-    }
-
-    // =========================================================================
-    // 4. DOM 元素參考
-    // =========================================================================
-    const backupBar = document.getElementById('backupBar');
-    const toggleBackupBarBtn = document.getElementById('toggleBackupBarBtn');
-    const exportBackupBtn = document.getElementById('exportBackupBtn');
-    const importBackupInput = document.getElementById('importBackupInput');
+    // DOM 參照
+    const wishListContainer = document.getElementById('wishListContainer');
+    const emptyState = document.getElementById('emptyState');
+    const emptyEmoji = document.getElementById('emptyEmoji');
+    const emptyTitle = document.getElementById('emptyTitle');
+    const emptyDesc = document.getElementById('emptyDesc');
+    const emptyAddBtn = document.getElementById('emptyAddBtn');
 
     const tabWishlistBtn = document.getElementById('tabWishlistBtn');
     const tabAchievedBtn = document.getElementById('tabAchievedBtn');
@@ -726,23 +684,20 @@
     const statPriceValue = document.getElementById('statPriceValue');
     const statHintPill = document.getElementById('statHintPill');
 
-    const wishListContainer = document.getElementById('wishListContainer');
-    const emptyState = document.getElementById('emptyState');
-    const emptyEmoji = document.getElementById('emptyEmoji');
-    const emptyTitle = document.getElementById('emptyTitle');
-    const emptyDesc = document.getElementById('emptyDesc');
-    const emptyAddBtn = document.getElementById('emptyAddBtn');
+    const backupBar = document.getElementById('backupBar');
+    const toggleBackupBarBtn = document.getElementById('toggleBackupBarBtn');
+    const exportBackupBtn = document.getElementById('exportBackupBtn');
+    const importBackupInput = document.getElementById('importBackupInput');
 
     const wishModal = document.getElementById('wishModal');
     const modalTitle = document.getElementById('modalTitle');
     const wishForm = document.getElementById('wishForm');
     const editIdInput = document.getElementById('editId');
-
     const photoInput = document.getElementById('photoInput');
+    const galleryInput = document.getElementById('galleryInput');
     const previewImg = document.getElementById('previewImg');
     const previewEmoji = document.getElementById('previewEmoji');
     const clearPhotoBtn = document.getElementById('clearPhotoBtn');
-
     const itemNameInput = document.getElementById('itemName');
     const reason1Input = document.getElementById('reason1');
     const reason2Input = document.getElementById('reason2');
@@ -755,638 +710,60 @@
     const startRecordBtn = document.getElementById('startRecordBtn');
     const stopRecordBtn = document.getElementById('stopRecordBtn');
     const deleteAudioBtn = document.getElementById('deleteAudioBtn');
+    const recordTimer = document.getElementById('recordTimer');
     const recordingStatus = document.getElementById('recordingStatus');
-    const recordTimerEl = document.getElementById('recordTimer');
     const audioPreviewWrapper = document.getElementById('audioPreviewWrapper');
     const audioPreview = document.getElementById('audioPreview');
     const audioErrorMsg = document.getElementById('audioErrorMsg');
 
     const deleteModal = document.getElementById('deleteModal');
     const deleteTargetName = document.getElementById('deleteTargetName');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
     const importModal = document.getElementById('importModal');
     const importSummaryText = document.getElementById('importSummaryText');
+    const importMergeBtn = document.getElementById('importMergeBtn');
+    const importOverwriteBtn = document.getElementById('importOverwriteBtn');
+    const importCancelBtn = document.getElementById('importCancelBtn');
+
     const toastEl = document.getElementById('toast');
 
-    // =========================================================================
-    // 5. 工具函式
-    // =========================================================================
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toastEl.classList.add('hidden');
-      }, 2600);
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
     }
 
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
-    function calculateDailyCost(price, days) {
-      const p = parseFloat(price) || 0;
-      const d = Math.max(parseFloat(days) || 1, 1);
-      return p / d;
+    function calcDailyCost(price, days) {
+      const p = Math.max(0, Number(price) || 0);
+      const d = Math.max(1, Number(days) || 1);
+      return (p / d).toFixed(1);
     }
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[m]);
+    function revokeListObjectUrls() {
+      activeListObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+      activeListObjectUrls = [];
     }
 
-    function compressImageToBlob(file, maxSize = 800, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const objectUrl = URL.createObjectURL(file);
-        img.onload = () => {
-          URL.revokeObjectURL(objectUrl);
-          const canvas = document.createElement('canvas');
-          let { width, height } = img;
-          if (width > height) {
-            if (width > maxSize) {
-              height = Math.round((height * maxSize) / width);
-              width = maxSize;
-            }
-          } else {
-            if (height > maxSize) {
-              width = Math.round((width * maxSize) / height);
-              height = maxSize;
-            }
-          }
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          canvas.toBlob(
-            (blob) => (blob ? resolve(blob) : reject(new Error('圖片壓縮失敗'))),
-            'image/jpeg',
-            quality
-          );
-        };
-        img.onerror = (err) => {
-          URL.revokeObjectURL(objectUrl);
-          reject(err);
-        };
-        img.src = objectUrl;
-      });
-    }
-
-    function blobToDataURL(blob) {
-      return new Promise((resolve, reject) => {
-        if (!blob) {
-          resolve(null);
-          return;
-        }
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function dataURLToBlob(dataUrl) {
-      if (!dataUrl || typeof dataUrl !== 'string') return null;
-      const res = await fetch(dataUrl);
-      return await res.blob();
-    }
-
-    function sortItems(list) {
-      return [...list].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-    }
-
-    // =========================================================================
-    // 6. 資料載入與畫面渲染
-    // =========================================================================
-    async function loadFromDB() {
-      try {
-        let records = await dbGetAll();
-        if (records.length === 0) {
-          await dbPutMany(SEED_ITEMS);
-          records = [...SEED_ITEMS];
-        }
-        items = sortItems(records);
-      } catch (err) {
-        console.error('IndexedDB 讀取失敗:', err);
-        showToast('⚠️ 無法開啟本機資料庫');
-        items = [...SEED_ITEMS];
-      }
-    }
-
-    function updateTabUI(wishlistItems, achievedItems) {
-      wishlistBadge.textContent = wishlistItems.length;
-      achievedBadge.textContent = achievedItems.length;
-
-      if (activeTab === 'wishlist') {
-        tabWishlistBtn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-white text-muji-text shadow-sm';
-        wishlistBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-muji-terracotta text-white';
-
-        tabAchievedBtn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-muji-muted hover:text-muji-text';
-        achievedBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-muji-border text-muji-muted';
-
-        const sum = wishlistItems.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0);
-        statCountLabel.textContent = '目前願望數';
-        statCountValue.textContent = `${wishlistItems.length} 個`;
-        statPriceLabel.textContent = '全部預估金額';
-        statPriceValue.textContent = `NT$ ${sum.toLocaleString()}`;
-        statPriceValue.className = 'text-lg font-bold text-muji-terracotta';
-        statHintPill.innerHTML = '<span>💡</span><span>長按拖曳或點選 ⬆️⬇️ 調整順序</span>';
-      } else {
-        tabAchievedBtn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-white text-muji-sage shadow-sm';
-        achievedBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-muji-sage text-white';
-
-        tabWishlistBtn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-muji-muted hover:text-muji-text';
-        wishlistBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-muji-border text-muji-muted';
-
-        const sum = achievedItems.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0);
-        statCountLabel.textContent = '已實現數量';
-        statCountValue.textContent = `${achievedItems.length} 個`;
-        statPriceLabel.textContent = '累積花費金額';
-        statPriceValue.textContent = `NT$ ${sum.toLocaleString()}`;
-        statPriceValue.className = 'text-lg font-bold text-muji-sage';
-        statHintPill.innerHTML = '<span>🎉</span><span>一起回顧當初喜歡它的三個理由</span>';
-      }
-    }
-
-    function render() {
-      revokeListObjectUrls();
-
-      const sorted = sortItems(items);
-      const wishlistItems = sorted.filter((it) => !it.achieved);
-      const achievedItems = sorted.filter((it) => it.achieved);
-      const currentList = activeTab === 'wishlist' ? wishlistItems : achievedItems;
-
-      updateTabUI(wishlistItems, achievedItems);
-
-      if (currentList.length === 0) {
-        wishListContainer.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        if (activeTab === 'wishlist') {
-          emptyEmoji.textContent = '🌱';
-          emptyTitle.textContent = '願望清單還是空的喔！';
-          emptyDesc.textContent = '逛街看到喜歡的東西，拍張照、說說理由記錄下來吧。';
-          emptyAddBtn.classList.remove('hidden');
-        } else {
-          emptyEmoji.textContent = '🎀';
-          emptyTitle.textContent = '還沒有已實現的願望';
-          emptyDesc.textContent = '當願望成真買回家後，點一下卡片上的「✓ 已實現」就可以收藏在這裡！';
-          emptyAddBtn.classList.add('hidden');
-        }
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      wishListContainer.innerHTML = '';
-
-      currentList.forEach((item, index) => {
-        const dailyCost = calculateDailyCost(item.price, item.durationDays);
-        const validReasons = (item.reasons || []).filter((r) => r && r.trim() !== '');
-        const isWishlist = activeTab === 'wishlist';
-
-        const card = document.createElement('article');
-        card.className = 'wish-card bg-white rounded-3xl border border-muji-border shadow-card p-4 relative select-none';
-        card.dataset.id = item.id;
-
-        if (isWishlist) {
-          card.draggable = true;
-          card.addEventListener('dragstart', handleDragStart);
-          card.addEventListener('dragover', handleDragOver);
-          card.addEventListener('dragleave', handleDragLeave);
-          card.addEventListener('drop', handleDrop);
-          card.addEventListener('dragend', handleDragEnd);
-        }
-
-        const photoUrl = item.photoBlob ? createTrackedListUrl(item.photoBlob) : '';
-        const audioUrl = item.audioBlob ? createTrackedListUrl(item.audioBlob) : '';
-
-        const photoHtml = photoUrl
-          ? `<img src="${photoUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
-          : `<span class="text-4xl">${item.emoji || '🎁'}</span>`;
-
-        const cornerBadgeHtml = isWishlist
-          ? `<span class="absolute -top-2 -left-2 min-w-[28px] h-7 px-1.5 rounded-full ${index === 0 ? 'bg-muji-terracotta' : 'bg-muji-text'} text-white text-xs font-extrabold flex items-center justify-center shadow-sm border-2 border-white">#${index + 1}</span>`
-          : `<span class="absolute -top-2 -left-2 w-7 h-7 rounded-full bg-muji-sage text-white text-xs font-extrabold flex items-center justify-center shadow-sm border-2 border-white">✓</span>`;
-
-        const achievedDateHtml = !isWishlist && item.achievedDate
-          ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-muji-sageLight text-muji-sage border border-muji-sage/30 px-2.5 py-0.5 rounded-full mb-1.5">🎉 實現於 ${escapeHtml(item.achievedDate)}</span>`
-          : '';
-
-        const reorderBtnsHtml = isWishlist
-          ? `
-            <div class="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                data-action="up"
-                data-id="${item.id}"
-                ${index === 0 ? 'disabled' : ''}
-                class="w-9 h-9 rounded-full bg-muji-cream hover:bg-muji-border/70 disabled:opacity-30 flex items-center justify-center text-xs transition active:scale-90"
-                title="往上移"
-              >
-                ⬆️
-              </button>
-              <button
-                type="button"
-                data-action="down"
-                data-id="${item.id}"
-                ${index === currentList.length - 1 ? 'disabled' : ''}
-                class="w-9 h-9 rounded-full bg-muji-cream hover:bg-muji-border/70 disabled:opacity-30 flex items-center justify-center text-xs transition active:scale-90"
-                title="往下移"
-              >
-                ⬇️
-              </button>
-            </div>
-          `
-          : '';
-
-        const reasonsHtml = validReasons.length > 0
-          ? `
-            <details class="mt-3 group" ${!isWishlist ? 'open' : ''}>
-              <summary class="cursor-pointer list-none text-xs font-bold text-muji-muted hover:text-muji-text flex items-center gap-1 select-none">
-                <span class="transition-transform group-open:rotate-90 text-[10px]">▶</span>
-                <span>喜歡的三個理由 (${validReasons.length})</span>
-              </summary>
-              <ul class="mt-2 space-y-1.5 pl-1">
-                ${validReasons.map((r, i) => `
-                  <li class="text-xs text-muji-text flex items-start gap-2 bg-muji-bg rounded-xl px-2.5 py-1.5 border border-muji-border/60">
-                    <span class="w-4 h-4 rounded-full bg-muji-amberLight text-muji-amberText text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
-                    <span class="leading-relaxed">${escapeHtml(r)}</span>
-                  </li>
-                `).join('')}
-              </ul>
-            </details>
-          `
-          : '';
-
-        const audioHtml = audioUrl
-          ? `
-            <div class="mt-3 pt-3 border-t border-muji-border/70 flex items-center gap-2">
-              <span class="text-xs font-bold text-muji-muted shrink-0">🎙️ 語音：</span>
-              <audio controls src="${audioUrl}" class="w-full max-w-[260px]"></audio>
-            </div>
-          `
-          : '';
-
-        const primaryToggleBtn = isWishlist
-          ? `
-            <button
-              type="button"
-              data-action="achieve"
-              data-id="${item.id}"
-              class="text-xs font-bold text-white bg-muji-sage hover:opacity-90 px-3.5 py-2 rounded-full shadow-sm transition active:scale-95"
-            >
-              ✓ 已實現
-            </button>
-          `
-          : `
-            <button
-              type="button"
-              data-action="restore"
-              data-id="${item.id}"
-              class="text-xs font-bold text-muji-text bg-muji-cream hover:bg-muji-border/70 border border-muji-border px-3.5 py-2 rounded-full transition active:scale-95"
-            >
-              ↩ 移回願望
-            </button>
-          `;
-
-        card.innerHTML = `
-          <div class="flex items-start gap-3.5">
-            <div class="relative shrink-0">
-              <div class="w-20 h-20 rounded-2xl bg-muji-cream border border-muji-border flex items-center justify-center overflow-hidden">
-                ${photoHtml}
-              </div>
-              ${cornerBadgeHtml}
-            </div>
-
-            <div class="flex-1 min-w-0">
-              ${achievedDateHtml}
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-base font-bold text-muji-text leading-snug break-words">
-                  ${escapeHtml(item.name)}
-                </h3>
-                ${reorderBtnsHtml}
-              </div>
-
-              <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                <span class="text-sm font-extrabold ${isWishlist ? 'text-muji-terracotta' : 'text-muji-sage'}">
-                  NT$ ${(parseFloat(item.price) || 0).toLocaleString()}
-                </span>
-                <span class="text-[11px] font-bold bg-muji-sageLight text-muji-sage border border-muji-sage/25 px-2.5 py-0.5 rounded-full">
-                  每日 NT$ ${dailyCost.toFixed(1)}
-                </span>
-                <span class="text-[11px] text-muji-muted">
-                  (預計玩 ${item.durationDays} 天)
-                </span>
-              </div>
-
-              <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-                ${item.storage
-                  ? `<span class="text-[11px] font-medium bg-muji-cream border border-muji-border text-muji-text px-2.5 py-1 rounded-full">📦 ${escapeHtml(item.storage)}</span>`
-                  : `<span></span>`
-                }
-
-                <div class="flex flex-wrap items-center gap-1.5 ml-auto">
-                  ${primaryToggleBtn}
-                  <button
-                    type="button"
-                    data-action="edit"
-                    data-id="${item.id}"
-                    class="text-xs font-bold text-muji-text bg-muji-cream hover:bg-muji-border/70 px-3 py-2 rounded-full transition active:scale-95"
-                  >
-                    編輯
-                  </button>
-                  <button
-                    type="button"
-                    data-action="delete"
-                    data-id="${item.id}"
-                    class="text-xs font-bold text-[#C95242] bg-[#FDF1EE] hover:bg-[#F9E1DC] px-3 py-2 rounded-full transition active:scale-95"
-                  >
-                    刪除
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          ${reasonsHtml}
-          ${audioHtml}
-        `;
-
-        wishListContainer.appendChild(card);
-      });
-    }
-
-    // =========================================================================
-    // 7. 拖曳排序與按鈕排序 (同步更新 IndexedDB sortOrder)
-    // =========================================================================
-    async function persistSortOrders() {
-      const updates = items.map((item, idx) => {
-        item.sortOrder = idx;
-        return item;
-      });
-      await dbPutMany(updates);
-    }
-
-    function handleDragStart(e) {
-      draggedId = this.dataset.id;
-      this.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', draggedId);
-    }
-
-    function handleDragOver(e) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      if (this.dataset.id !== draggedId) {
-        this.classList.add('drag-over');
-      }
-    }
-
-    function handleDragLeave() {
-      this.classList.remove('drag-over');
-    }
-
-    async function handleDrop(e) {
-      e.preventDefault();
-      this.classList.remove('drag-over');
-      const targetId = this.dataset.id;
-      if (!draggedId || draggedId === targetId) return;
-
-      const sorted = sortItems(items);
-      const fromIdx = sorted.findIndex((it) => it.id === draggedId);
-      const toIdx = sorted.findIndex((it) => it.id === targetId);
-      if (fromIdx === -1 || toIdx === -1) return;
-
-      const [moved] = sorted.splice(fromIdx, 1);
-      sorted.splice(toIdx, 0, moved);
-      items = sorted;
-      await persistSortOrders();
-      render();
-      showToast('已調整願望順序 ✨');
-    }
-
-    function handleDragEnd() {
-      this.classList.remove('dragging');
-      document.querySelectorAll('.wish-card').forEach((c) => c.classList.remove('drag-over'));
-      draggedId = null;
-    }
-
-    async function moveWishlistItem(id, direction) {
-      const sorted = sortItems(items);
-      const wishlistIds = sorted.filter((it) => !it.achieved).map((it) => it.id);
-      const pos = wishlistIds.indexOf(id);
-      const swapPos = pos + direction;
-      if (pos === -1 || swapPos < 0 || swapPos >= wishlistIds.length) return;
-
-      const targetId = wishlistIds[swapPos];
-      const idxA = sorted.findIndex((it) => it.id === id);
-      const idxB = sorted.findIndex((it) => it.id === targetId);
-      [sorted[idxA], sorted[idxB]] = [sorted[idxB], sorted[idxA]];
-      items = sorted;
-      await persistSortOrders();
-      render();
-    }
-
-    // =========================================================================
-    // 8. 匯出 / 匯入 JSON 備份 (含 Blob <-> Base64 DataURL 轉換)
-    // =========================================================================
-    toggleBackupBarBtn.addEventListener('click', () => {
-      backupBar.classList.toggle('hidden');
-    });
-
-    exportBackupBtn.addEventListener('click', async () => {
-      try {
-        showToast('正在打包備份檔案...');
-        const exportedItems = [];
-        for (const it of sortItems(items)) {
-          exportedItems.push({
-            id: it.id,
-            name: it.name,
-            emoji: it.emoji || '🎁',
-            reasons: it.reasons || ['', '', ''],
-            price: it.price || 0,
-            durationDays: it.durationDays || 30,
-            storage: it.storage || '',
-            sortOrder: it.sortOrder ?? 0,
-            achieved: Boolean(it.achieved),
-            achievedDate: it.achievedDate || null,
-            createdAt: it.createdAt || new Date().toISOString(),
-            photoDataUrl: await blobToDataURL(it.photoBlob),
-            audioDataUrl: await blobToDataURL(it.audioBlob)
-          });
-        }
-
-        const payload = {
-          app: 'WishBoard',
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          items: exportedItems
-        };
-
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `wish-board-backup-${getTodayISO()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('已匯出備份 JSON 📤');
-      } catch (err) {
-        console.error('匯出失敗:', err);
-        showToast('⚠️ 匯出失敗，請再試一次');
-      }
-    });
-
-    importBackupInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        const rawItems = Array.isArray(parsed) ? parsed : parsed.items;
-        if (!Array.isArray(rawItems)) {
-          throw new Error('無效的備份格式');
-        }
-
-        pendingImportItems = [];
-        for (let i = 0; i < rawItems.length; i++) {
-          const r = rawItems[i];
-          const photoBlob = await dataURLToBlob(r.photoDataUrl);
-          const audioBlob = await dataURLToBlob(r.audioDataUrl);
-          pendingImportItems.push({
-            id: r.id || `wish-${Date.now()}-${i}`,
-            name: r.name || '未命名願望',
-            photoBlob,
-            audioBlob,
-            emoji: r.emoji || '🎁',
-            reasons: Array.isArray(r.reasons) ? r.reasons.slice(0, 3) : ['', '', ''],
-            price: parseFloat(r.price) || 0,
-            durationDays: Math.max(parseFloat(r.durationDays) || 1, 1),
-            storage: r.storage || '',
-            sortOrder: typeof r.sortOrder === 'number' ? r.sortOrder : i,
-            achieved: Boolean(r.achieved),
-            achievedDate: r.achievedDate || null,
-            createdAt: r.createdAt || new Date().toISOString()
-          });
-        }
-
-        importSummaryText.textContent = `偵測到 ${pendingImportItems.length} 筆資料，請問要合併到現有清單，還是覆蓋全部？`;
-        importModal.classList.remove('hidden');
-        importModal.classList.add('flex');
-      } catch (err) {
-        console.error('匯入解析失敗:', err);
-        showToast('⚠️ 備份檔案格式不正確');
-      } finally {
-        importBackupInput.value = '';
-      }
-    });
-
-    function closeImportModal() {
-      pendingImportItems = null;
-      importModal.classList.add('hidden');
-      importModal.classList.remove('flex');
-    }
-
-    document.getElementById('importCancelBtn').addEventListener('click', closeImportModal);
-
-    document.getElementById('importMergeBtn').addEventListener('click', async () => {
-      if (!pendingImportItems) return;
-      try {
-        await dbPutMany(pendingImportItems);
-        await loadFromDB();
-        render();
-        showToast(`已合併 ${pendingImportItems.length} 筆資料 🎉`);
-      } catch (err) {
-        console.error(err);
-        showToast('⚠️ 合併失敗');
-      } finally {
-        closeImportModal();
-      }
-    });
-
-    document.getElementById('importOverwriteBtn').addEventListener('click', async () => {
-      if (!pendingImportItems) return;
-      try {
-        await dbClear();
-        await dbPutMany(pendingImportItems);
-        await loadFromDB();
-        render();
-        showToast(`已覆蓋還原 ${pendingImportItems.length} 筆資料 🔄`);
-      } catch (err) {
-        console.error(err);
-        showToast('⚠️ 覆蓋失敗');
-      } finally {
-        closeImportModal();
-      }
-    });
-
-    // =========================================================================
-    // 9. 清單按鈕點擊代理
-    // =========================================================================
-    wishListContainer.addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-
-      const action = btn.dataset.action;
-      const id = btn.dataset.id;
-
-      if (action === 'up') {
-        await moveWishlistItem(id, -1);
-      } else if (action === 'down') {
-        await moveWishlistItem(id, 1);
-      } else if (action === 'achieve') {
-        const target = items.find((it) => it.id === id);
-        if (target) {
-          target.achieved = true;
-          target.achievedDate = getTodayISO();
-          await dbPut(target);
-          render();
-          showToast(`恭喜！「${target.name}」已移到已實現清單 🎉`);
-        }
-      } else if (action === 'restore') {
-        const target = items.find((it) => it.id === id);
-        if (target) {
-          target.achieved = false;
-          target.achievedDate = null;
-          await dbPut(target);
-          render();
-          showToast(`已將「${target.name}」移回願望清單 📝`);
-        }
-      } else if (action === 'edit') {
-        openModal(id);
-      } else if (action === 'delete') {
-        openDeleteModal(id);
-      }
-    });
-
-    tabWishlistBtn.addEventListener('click', () => {
-      activeTab = 'wishlist';
-      render();
-    });
-
-    tabAchievedBtn.addEventListener('click', () => {
-      activeTab = 'achieved';
-      render();
-    });
-
-    // =========================================================================
-    // 10. 新增 / 編輯 Modal 與預覽管理
-    // =========================================================================
-    function updateModalPhotoPreview() {
+    function setModalPhotoPreview(blob, emoji) {
       if (currentPhotoUrl) {
         URL.revokeObjectURL(currentPhotoUrl);
         currentPhotoUrl = '';
       }
+      currentPhotoBlob = blob || null;
+      currentEmoji = emoji || '🎁';
+
       if (currentPhotoBlob) {
         currentPhotoUrl = URL.createObjectURL(currentPhotoBlob);
         previewImg.src = currentPhotoUrl;
@@ -1402,30 +779,22 @@
       }
     }
 
-    function updateLiveDailyCost() {
-      const cost = calculateDailyCost(itemPriceInput.value, durationDaysInput.value);
-      dailyCostPreview.textContent = `NT$ ${cost.toFixed(1)} / 天`;
-    }
-
-    function resetAudioUI() {
-      stopRecordingIfActive();
+    function setModalAudioPreview(blob) {
       if (currentAudioUrl) {
         URL.revokeObjectURL(currentAudioUrl);
         currentAudioUrl = '';
       }
-      audioErrorMsg.classList.add('hidden');
-      startRecordBtn.classList.remove('hidden');
-      stopRecordBtn.classList.add('hidden');
+      currentAudioBlob = blob || null;
 
       if (currentAudioBlob) {
         currentAudioUrl = URL.createObjectURL(currentAudioBlob);
         audioPreview.src = currentAudioUrl;
         audioPreviewWrapper.classList.remove('hidden');
         deleteAudioBtn.classList.remove('hidden');
-        recordingStatus.textContent = '已錄製完成 ✓';
+        recordingStatus.textContent = '已錄音';
         recordingStatus.className = 'text-xs font-bold text-muji-sage';
       } else {
-        audioPreview.src = '';
+        audioPreview.removeAttribute('src');
         audioPreviewWrapper.classList.add('hidden');
         deleteAudioBtn.classList.add('hidden');
         recordingStatus.textContent = '未錄音';
@@ -1433,264 +802,606 @@
       }
     }
 
-    function openModal(id = null) {
-      wishForm.reset();
-      if (id) {
-        const item = items.find((w) => w.id === id);
-        if (!item) return;
-        modalTitle.innerHTML = '<span>✏️</span> 編輯願望';
-        editIdInput.value = item.id;
-        itemNameInput.value = item.name || '';
-        reason1Input.value = (item.reasons && item.reasons[0]) || '';
-        reason2Input.value = (item.reasons && item.reasons[1]) || '';
-        reason3Input.value = (item.reasons && item.reasons[2]) || '';
-        itemPriceInput.value = item.price || '';
-        durationDaysInput.value = item.durationDays || 30;
-        storageLocationInput.value = item.storage || '';
-        currentPhotoBlob = item.photoBlob || null;
-        currentEmoji = item.emoji || '🎁';
-        currentAudioBlob = item.audioBlob || null;
-      } else {
-        modalTitle.innerHTML = '<span>✨</span> 新增願望';
-        editIdInput.value = '';
-        durationDaysInput.value = 30;
-        currentPhotoBlob = null;
-        currentEmoji = '🎁';
-        currentAudioBlob = null;
-      }
-
-      updateModalPhotoPreview();
-      updateLiveDailyCost();
-      resetAudioUI();
-      wishModal.classList.remove('hidden');
-      wishModal.classList.add('flex');
+    function compressImageToBlob(file, maxSize = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height >= width && height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob(
+              (blob) => (blob ? resolve(blob) : reject(new Error('壓縮失敗'))),
+              'image/jpeg',
+              quality
+            );
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    function closeModal() {
-      stopRecordingIfActive();
-      if (currentPhotoUrl) {
-        URL.revokeObjectURL(currentPhotoUrl);
-        currentPhotoUrl = '';
-      }
-      if (currentAudioUrl) {
-        URL.revokeObjectURL(currentAudioUrl);
-        currentAudioUrl = '';
-      }
-      wishModal.classList.add('hidden');
-      wishModal.classList.remove('flex');
-    }
-
-    // 刪除確認 Modal
-    function openDeleteModal(id) {
-      const item = items.find((w) => w.id === id);
-      if (!item) return;
-      deleteTargetId = id;
-      deleteTargetName.textContent = `「${item.name}」`;
-      deleteModal.classList.remove('hidden');
-      deleteModal.classList.add('flex');
-    }
-
-    function closeDeleteModal() {
-      deleteTargetId = null;
-      deleteModal.classList.add('hidden');
-      deleteModal.classList.remove('flex');
-    }
-
-    document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
-    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
-      if (deleteTargetId) {
-        await dbDelete(deleteTargetId);
-        items = items.filter((w) => w.id !== deleteTargetId);
-        render();
-        showToast('已移除項目');
-      }
-      closeDeleteModal();
-    });
-
-    // 拍照、圖示、快速天數與收納位置
-    photoInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
+    async function handlePhotoFileChange(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
       try {
-        currentPhotoBlob = await compressImageToBlob(file);
-        updateModalPhotoPreview();
-      } catch (err) {
-        console.error(err);
-        showToast('照片讀取失敗，請再試一次');
+        const blob = await compressImageToBlob(file);
+        setModalPhotoPreview(blob, currentEmoji);
+        showToast('照片已載入並壓縮 ✨');
+      } catch {
+        showToast('無法讀取這張照片');
+      } finally {
+        event.target.value = '';
       }
-    });
-
-    clearPhotoBtn.addEventListener('click', () => {
-      currentPhotoBlob = null;
-      photoInput.value = '';
-      updateModalPhotoPreview();
-    });
-
-    document.getElementById('presetIcons').addEventListener('click', (e) => {
-      const btn = e.target.closest('.preset-emoji-btn');
-      if (!btn) return;
-      currentEmoji = btn.dataset.emoji;
-      currentPhotoBlob = null;
-      photoInput.value = '';
-      updateModalPhotoPreview();
-    });
-
-    document.getElementById('durationChips').addEventListener('click', (e) => {
-      const chip = e.target.closest('.duration-chip');
-      if (!chip) return;
-      durationDaysInput.value = chip.dataset.days;
-      updateLiveDailyCost();
-    });
-
-    document.getElementById('locationChips').addEventListener('click', (e) => {
-      const chip = e.target.closest('.location-chip');
-      if (!chip) return;
-      storageLocationInput.value = chip.textContent.trim();
-    });
-
-    itemPriceInput.addEventListener('input', updateLiveDailyCost);
-    durationDaysInput.addEventListener('input', updateLiveDailyCost);
-
-    // =========================================================================
-    // 11. 語音錄音 (MediaRecorder 直接儲存 Blob)
-    // =========================================================================
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
-    function stopRecordingIfActive() {
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-      }
-      clearInterval(recordTimerInterval);
+    photoInput.addEventListener('change', handlePhotoFileChange);
+    galleryInput.addEventListener('change', handlePhotoFileChange);
+
+    clearPhotoBtn.addEventListener('click', () => {
+      setModalPhotoPreview(null, currentEmoji);
+    });
+
+    document.querySelectorAll('.preset-emoji-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setModalPhotoPreview(null, btn.dataset.emoji);
+      });
+    });
+
+    function updateDailyCostPreview() {
+      const daily = calcDailyCost(itemPriceInput.value, durationDaysInput.value);
+      dailyCostPreview.textContent = `NT$ ${daily} / 天`;
+    }
+    itemPriceInput.addEventListener('input', updateDailyCostPreview);
+    durationDaysInput.addEventListener('input', updateDailyCostPreview);
+
+    document.querySelectorAll('.duration-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        durationDaysInput.value = chip.dataset.days;
+        updateDailyCostPreview();
+      });
+    });
+
+    document.querySelectorAll('.location-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        storageLocationInput.value = chip.textContent.trim();
+      });
+    });
+
+    // 錄音功能
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
     }
 
     startRecordBtn.addEventListener('click', async () => {
       audioErrorMsg.classList.add('hidden');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        audioErrorMsg.textContent = '目前裝置或瀏覽器不支援錄音功能。';
+        audioErrorMsg.textContent = '此瀏覽器不支援錄音功能。';
         audioErrorMsg.classList.remove('hidden');
         return;
       }
-
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
         mediaRecorder = new MediaRecorder(stream);
-
-        mediaRecorder.ondataavailable = (event) => {
-          if (event.data.size > 0) audioChunks.push(event.data);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
         };
-
         mediaRecorder.onstop = () => {
-          currentAudioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-          stream.getTracks().forEach((track) => track.stop());
-          resetAudioUI();
+          stream.getTracks().forEach((t) => t.stop());
+          const mimeType = mediaRecorder.mimeType || 'audio/webm';
+          const blob = new Blob(audioChunks, { type: mimeType });
+          setModalAudioPreview(blob);
+          showToast('語音錄製完成 🎙️');
         };
-
         mediaRecorder.start();
         recordSeconds = 0;
-        recordTimerEl.textContent = '0:00';
-        recordTimerInterval = setInterval(() => {
-          recordSeconds += 1;
-          recordTimerEl.textContent = formatTime(recordSeconds);
-        }, 1000);
-
+        recordTimer.textContent = '0:00';
         startRecordBtn.classList.add('hidden');
         stopRecordBtn.classList.remove('hidden');
         deleteAudioBtn.classList.add('hidden');
         recordingStatus.textContent = '錄音中...';
         recordingStatus.className = 'text-xs font-bold text-[#E05A47]';
-      } catch (err) {
-        console.error('麥克風權限錯誤:', err);
-        audioErrorMsg.textContent = '無法使用麥克風，請確認瀏覽器已允許麥克風權限（並使用 HTTPS 網址）。';
+
+        recordTimerInterval = setInterval(() => {
+          recordSeconds += 1;
+          recordTimer.textContent = formatTimer(recordSeconds);
+        }, 1000);
+      } catch {
+        audioErrorMsg.textContent = '無法使用麥克風，請確認瀏覽器權限。';
         audioErrorMsg.classList.remove('hidden');
       }
     });
 
-    stopRecordBtn.addEventListener('click', stopRecordingIfActive);
+    function stopRecordingCleanup() {
+      clearInterval(recordTimerInterval);
+      recordTimerInterval = null;
+      startRecordBtn.classList.remove('hidden');
+      stopRecordBtn.classList.add('hidden');
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    stopRecordBtn.addEventListener('click', stopRecordingCleanup);
 
     deleteAudioBtn.addEventListener('click', () => {
-      currentAudioBlob = null;
-      resetAudioUI();
+      setModalAudioPreview(null);
     });
 
-    // =========================================================================
-    // 12. 表單送出儲存至 IndexedDB
-    // =========================================================================
+    // Modal 開關
+    function openModal(item = null) {
+      audioErrorMsg.classList.add('hidden');
+      if (item) {
+        modalTitle.innerHTML = '<span>✏️</span> 編輯願望';
+        editIdInput.value = item.id;
+        itemNameInput.value = item.name || '';
+        reason1Input.value = item.reasons?.[0] || '';
+        reason2Input.value = item.reasons?.[1] || '';
+        reason3Input.value = item.reasons?.[2] || '';
+        itemPriceInput.value = item.price ?? '';
+        durationDaysInput.value = item.durationDays || 30;
+        storageLocationInput.value = item.storage || '';
+        setModalPhotoPreview(item.photoBlob || null, item.emoji || '🎁');
+        setModalAudioPreview(item.audioBlob || null);
+      } else {
+        modalTitle.innerHTML = '<span>✨</span> 新增願望';
+        editIdInput.value = '';
+        wishForm.reset();
+        durationDaysInput.value = 30;
+        setModalPhotoPreview(null, '🎁');
+        setModalAudioPreview(null);
+      }
+      updateDailyCostPreview();
+      wishModal.classList.remove('hidden');
+      wishModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      stopRecordingCleanup();
+      wishModal.classList.add('hidden');
+      wishModal.classList.remove('flex');
+    }
+
+    document.getElementById('openAddModalBtn').addEventListener('click', () => openModal(null));
+    emptyAddBtn.addEventListener('click', () => openModal(null));
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
     wishForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = itemNameInput.value.trim();
       if (!name) return;
 
       const existingId = editIdInput.value;
-      const existingItem = existingId ? items.find((w) => w.id === existingId) : null;
-      const maxOrder = items.reduce((max, it) => Math.max(max, it.sortOrder ?? 0), -1);
+      const existingItem = items.find((i) => i.id === existingId);
 
-      const payload = {
-        id: existingId || `wish-${Date.now()}`,
+      const reasons = [
+        reason1Input.value.trim(),
+        reason2Input.value.trim(),
+        reason3Input.value.trim()
+      ].filter(Boolean);
+
+      const maxOrder = items.reduce((max, i) => Math.max(max, i.sortOrder ?? 0), -1);
+
+      const record = {
+        id: existingId || `wish-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         name,
         photoBlob: currentPhotoBlob,
         audioBlob: currentAudioBlob,
         emoji: currentEmoji,
-        reasons: [
-          reason1Input.value.trim(),
-          reason2Input.value.trim(),
-          reason3Input.value.trim()
-        ],
-        price: parseFloat(itemPriceInput.value) || 0,
-        durationDays: Math.max(parseFloat(durationDaysInput.value) || 1, 1),
+        reasons,
+        price: Math.max(0, Number(itemPriceInput.value) || 0),
+        durationDays: Math.max(1, Number(durationDaysInput.value) || 30),
         storage: storageLocationInput.value.trim(),
         sortOrder: existingItem ? existingItem.sortOrder : maxOrder + 1,
-        achieved: existingItem ? existingItem.achieved : false,
+        achieved: existingItem ? Boolean(existingItem.achieved) : false,
         achievedDate: existingItem ? existingItem.achievedDate : null,
         createdAt: existingItem ? existingItem.createdAt : new Date().toISOString()
       };
 
+      await dbPut(record);
+      items = await dbGetAll();
+      closeModal();
+      render();
+      showToast(existingId ? '已更新願望 ✨' : '已加入願望清單 🎉');
+    });
+
+    // 分頁切換
+    function setActiveTab(tab) {
+      activeTab = tab;
+      const isWish = tab === 'wishlist';
+
+      tabWishlistBtn.className = `tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+        isWish ? 'bg-white text-muji-text shadow-sm' : 'text-muji-muted hover:text-muji-text'
+      }`;
+      wishlistBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+        isWish ? 'bg-muji-terracotta text-white' : 'bg-muji-border/70 text-muji-muted'
+      }`;
+
+      tabAchievedBtn.className = `tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+        !isWish ? 'bg-white text-muji-sage shadow-sm' : 'text-muji-muted hover:text-muji-text'
+      }`;
+      achievedBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+        !isWish ? 'bg-muji-sage text-white' : 'bg-muji-border/70 text-muji-muted'
+      }`;
+
+      render();
+    }
+
+    tabWishlistBtn.addEventListener('click', () => setActiveTab('wishlist'));
+    tabAchievedBtn.addEventListener('click', () => setActiveTab('achieved'));
+
+    // 排序與移動
+    async function moveItem(id, delta) {
+      const list = items
+        .filter((i) => Boolean(i.achieved) === (activeTab === 'achieved'))
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+      const idx = list.findIndex((i) => i.id === id);
+      const targetIdx = idx + delta;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+
+      const [moved] = list.splice(idx, 1);
+      list.splice(targetIdx, 0, moved);
+      list.forEach((item, i) => { item.sortOrder = i; });
+
+      await dbPutMany(list);
+      items = await dbGetAll();
+      render();
+    }
+
+    async function toggleAchieved(id, achieved) {
+      const target = items.find((i) => i.id === id);
+      if (!target) return;
+      target.achieved = achieved;
+      target.achievedDate = achieved ? new Date().toISOString().slice(0, 10) : null;
+      await dbPut(target);
+      items = await dbGetAll();
+      render();
+      showToast(achieved ? '已移至已實現清單 🎉' : '已移回願望清單 📝');
+    }
+
+    // 刪除確認
+    function openDeleteModal(item) {
+      deleteTargetId = item.id;
+      deleteTargetName.textContent = item.name;
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    }
+    cancelDeleteBtn.addEventListener('click', () => {
+      deleteTargetId = null;
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    });
+    confirmDeleteBtn.addEventListener('click', async () => {
+      if (!deleteTargetId) return;
+      await dbDelete(deleteTargetId);
+      items = await dbGetAll();
+      deleteTargetId = null;
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+      render();
+      showToast('已刪除項目');
+    });
+
+    // 備份與還原
+    toggleBackupBarBtn.addEventListener('click', () => {
+      backupBar.classList.toggle('hidden');
+    });
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        if (!blob) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function dataUrlToBlob(dataUrl) {
+      if (!dataUrl) return null;
+      const res = await fetch(dataUrl);
+      return await res.blob();
+    }
+
+    exportBackupBtn.addEventListener('click', async () => {
+      const exported = await Promise.all(
+        items.map(async (item) => ({
+          ...item,
+          photoBlob: undefined,
+          audioBlob: undefined,
+          photoDataUrl: await blobToDataUrl(item.photoBlob),
+          audioDataUrl: await blobToDataUrl(item.audioBlob)
+        }))
+      );
+      const payload = {
+        app: 'WishBoard',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        items: exported
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `wish-board-backup-${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('備份檔案已下載 📤');
+    });
+
+    importBackupInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
       try {
-        await dbPut(payload);
-        if (existingItem) {
-          const idx = items.findIndex((w) => w.id === existingId);
-          if (idx !== -1) items[idx] = payload;
-          showToast('已更新內容 ✨');
-        } else {
-          items.push(payload);
-          activeTab = 'wishlist';
-          showToast('已加入願望清單 🎉');
-        }
-        render();
-        closeModal();
-      } catch (err) {
-        console.error('儲存失敗:', err);
-        showToast('⚠️ 儲存失敗，請再試一次');
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const rawList = Array.isArray(parsed) ? parsed : parsed.items;
+        if (!Array.isArray(rawList)) throw new Error('格式不符');
+
+        pendingImportItems = await Promise.all(
+          rawList.map(async (raw, idx) => ({
+            id: raw.id || `imp-${Date.now()}-${idx}`,
+            name: raw.name || '未命名願望',
+            photoBlob: raw.photoBlob instanceof Blob ? raw.photoBlob : await dataUrlToBlob(raw.photoDataUrl),
+            audioBlob: raw.audioBlob instanceof Blob ? raw.audioBlob : await dataUrlToBlob(raw.audioDataUrl),
+            emoji: raw.emoji || '🎁',
+            reasons: Array.isArray(raw.reasons) ? raw.reasons.slice(0, 3) : [],
+            price: Number(raw.price) || 0,
+            durationDays: Number(raw.durationDays) || 30,
+            storage: raw.storage || '',
+            sortOrder: Number.isFinite(raw.sortOrder) ? raw.sortOrder : idx,
+            achieved: Boolean(raw.achieved),
+            achievedDate: raw.achievedDate || null,
+            createdAt: raw.createdAt || new Date().toISOString()
+          }))
+        );
+
+        importSummaryText.textContent = `檔案內共有 ${pendingImportItems.length} 筆紀錄。`;
+        importModal.classList.remove('hidden');
+        importModal.classList.add('flex');
+      } catch {
+        showToast('備份檔案格式錯誤');
       }
     });
 
-    // 開關 Modal 監聽
-    document.getElementById('openAddModalBtn').addEventListener('click', () => openModal(null));
-    emptyAddBtn.addEventListener('click', () => openModal(null));
-    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    function closeImportModal() {
+      pendingImportItems = null;
+      importModal.classList.add('hidden');
+      importModal.classList.remove('flex');
+    }
+    importCancelBtn.addEventListener('click', closeImportModal);
 
-    wishModal.addEventListener('click', (e) => {
-      if (e.target === wishModal) closeModal();
-    });
-    deleteModal.addEventListener('click', (e) => {
-      if (e.target === deleteModal) closeDeleteModal();
-    });
-    importModal.addEventListener('click', (e) => {
-      if (e.target === importModal) closeImportModal();
-    });
-
-    // =========================================================================
-    // 13. 初始化
-    // =========================================================================
-    (async function init() {
-      await loadFromDB();
+    importMergeBtn.addEventListener('click', async () => {
+      if (!pendingImportItems) return;
+      await dbPutMany(pendingImportItems);
+      items = await dbGetAll();
+      closeImportModal();
       render();
-    })();
+      showToast('已合併備份資料 ➕');
+    });
+
+    importOverwriteBtn.addEventListener('click', async () => {
+      if (!pendingImportItems) return;
+      await dbClear();
+      await dbPutMany(pendingImportItems);
+      items = await dbGetAll();
+      closeImportModal();
+      render();
+      showToast('已覆蓋還原備份 🔄');
+    });
+
+    // 渲染清單
+    function render() {
+      revokeListObjectUrls();
+
+      const wishlistItems = items
+        .filter((i) => !i.achieved)
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+      const achievedItems = items
+        .filter((i) => Boolean(i.achieved))
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+      wishlistBadge.textContent = wishlistItems.length;
+      achievedBadge.textContent = achievedItems.length;
+
+      const isWish = activeTab === 'wishlist';
+      const currentList = isWish ? wishlistItems : achievedItems;
+      const totalPrice = currentList.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
+
+      statCountLabel.textContent = isWish ? '目前願望數' : '已實現件數';
+      statCountValue.textContent = `${currentList.length} 個`;
+      statPriceLabel.textContent = isWish ? '全部預估金額' : '累計花費金額';
+      statPriceValue.textContent = `NT$ ${totalPrice.toLocaleString()}`;
+      statPriceValue.className = `text-lg font-bold ${isWish ? 'text-muji-terracotta' : 'text-muji-sage'}`;
+      statHintPill.classList.toggle('hidden', !isWish);
+
+      wishListContainer.innerHTML = '';
+
+      if (currentList.length === 0) {
+        emptyState.classList.remove('hidden');
+        if (isWish) {
+          emptyEmoji.textContent = '🌱';
+          emptyTitle.textContent = '願望清單還是空的喔！';
+          emptyDesc.textContent = '逛街看到喜歡的東西，拍張照、說說理由記錄下來吧。';
+          emptyAddBtn.classList.remove('hidden');
+        } else {
+          emptyEmoji.textContent = '🎈';
+          emptyTitle.textContent = '還沒有已實現的願望';
+          emptyDesc.textContent = '買到喜歡的玩具後，按「✓ 已實現」就會收藏在這裡喔！';
+          emptyAddBtn.classList.add('hidden');
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      currentList.forEach((item, idx) => {
+        const card = document.createElement('article');
+        card.className = 'wish-card bg-white rounded-3xl border border-muji-border p-4 shadow-card space-y-3';
+        card.draggable = isWish;
+        card.dataset.id = item.id;
+
+        let photoHtml = `<span class="text-4xl">${escapeHtml(item.emoji || '🎁')}</span>`;
+        if (item.photoBlob) {
+          const url = URL.createObjectURL(item.photoBlob);
+          activeListObjectUrls.push(url);
+          photoHtml = `<img src="${url}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`;
+        }
+
+        let audioHtml = '';
+        if (item.audioBlob) {
+          const url = URL.createObjectURL(item.audioBlob);
+          activeListObjectUrls.push(url);
+          audioHtml = `
+            <div class="pt-1">
+              <audio controls src="${url}" class="w-full"></audio>
+            </div>
+          `;
+        }
+
+        const reasons = (item.reasons || []).filter(Boolean);
+        const reasonsHtml = reasons.length
+          ? `<details class="group bg-muji-bg rounded-2xl border border-muji-border/70 px-3.5 py-2.5">
+               <summary class="cursor-pointer text-xs font-bold text-muji-text list-none flex items-center justify-between">
+                 <span>💛 喜歡的理由 (${reasons.length})</span>
+                 <span class="text-muji-muted group-open:rotate-90 transition">▶</span>
+               </summary>
+               <ol class="mt-2 space-y-1 text-xs text-muji-text list-decimal list-inside">
+                 ${reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}
+               </ol>
+             </details>`
+          : '';
+
+        const dailyCost = calcDailyCost(item.price, item.durationDays);
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <div class="relative w-20 h-20 rounded-2xl bg-muji-cream border border-muji-border flex items-center justify-center overflow-hidden shrink-0">
+              ${photoHtml}
+              <span class="absolute top-1 left-1 bg-muji-text/80 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">#${idx + 1}</span>
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base font-bold text-muji-text truncate">${escapeHtml(item.name)}</h3>
+                ${
+                  isWish
+                    ? `<div class="flex items-center gap-1 shrink-0">
+                         <button type="button" data-move="-1" class="move-btn w-7 h-7 rounded-lg bg-muji-cream hover:bg-muji-border text-xs font-bold ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}" title="上移">⬆️</button>
+                         <button type="button" data-move="1" class="move-btn w-7 h-7 rounded-lg bg-muji-cream hover:bg-muji-border text-xs font-bold ${idx === currentList.length - 1 ? 'opacity-30 pointer-events-none' : ''}" title="下移">⬇️</button>
+                       </div>`
+                    : `<span class="text-[11px] font-bold bg-muji-sageLight text-muji-sage px-2.5 py-0.5 rounded-full shrink-0">
+                         ${escapeHtml(item.achievedDate || '已實現')}
+                       </span>`
+                }
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                <span class="font-extrabold text-muji-terracotta">NT$ ${Number(item.price || 0).toLocaleString()}</span>
+                <span class="font-bold text-muji-sage bg-muji-sageLight px-2 py-0.5 rounded-full">每日 NT$ ${dailyCost}</span>
+                <span class="text-muji-muted">預計 ${Number(item.durationDays || 30)} 天</span>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <span class="text-xs text-muji-muted bg-muji-cream px-2.5 py-1 rounded-full">
+                  📦 ${escapeHtml(item.storage || '未指定位置')}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  ${
+                    isWish
+                      ? `<button type="button" class="achieve-btn text-xs font-bold text-white bg-muji-sage hover:opacity-90 px-3 py-1.5 rounded-full transition">✓ 已實現</button>`
+                      : `<button type="button" class="restore-btn text-xs font-bold text-muji-text bg-muji-cream hover:bg-muji-border px-3 py-1.5 rounded-full transition">↩ 移回願望</button>`
+                  }
+                  <button type="button" class="edit-btn text-xs font-bold text-muji-text bg-muji-cream hover:bg-muji-border px-3 py-1.5 rounded-full transition">編輯</button>
+                  <button type="button" class="delete-btn text-xs font-bold text-[#C95242] bg-[#FDF1EE] hover:bg-[#F9E1DC] px-2.5 py-1.5 rounded-full transition">刪除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${reasonsHtml}
+          ${audioHtml}
+        `;
+
+        card.querySelectorAll('.move-btn').forEach((btn) => {
+          btn.addEventListener('click', () => moveItem(item.id, Number(btn.dataset.move)));
+        });
+        card.querySelector('.achieve-btn')?.addEventListener('click', () => toggleAchieved(item.id, true));
+        card.querySelector('.restore-btn')?.addEventListener('click', () => toggleAchieved(item.id, false));
+        card.querySelector('.edit-btn')?.addEventListener('click', () => openModal(item));
+        card.querySelector('.delete-btn')?.addEventListener('click', () => openDeleteModal(item));
+
+        if (isWish) {
+          card.addEventListener('dragstart', () => {
+            draggedId = item.id;
+            card.classList.add('dragging');
+          });
+          card.addEventListener('dragend', () => {
+            draggedId = null;
+            card.classList.remove('dragging');
+            document.querySelectorAll('.drag-over').forEach((el) => el.classList.remove('drag-over'));
+          });
+          card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (draggedId && draggedId !== item.id) card.classList.add('drag-over');
+          });
+          card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+          card.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+            if (!draggedId || draggedId === item.id) return;
+
+            const fromIdx = wishlistItems.findIndex((i) => i.id === draggedId);
+            const toIdx = wishlistItems.findIndex((i) => i.id === item.id);
+            if (fromIdx < 0 || toIdx < 0) return;
+
+            const [moved] = wishlistItems.splice(fromIdx, 1);
+            wishlistItems.splice(toIdx, 0, moved);
+            wishlistItems.forEach((it, i) => { it.sortOrder = i; });
+
+            await dbPutMany(wishlistItems);
+            items = await dbGetAll();
+            render();
+          });
+        }
+
+        wishListContainer.appendChild(card);
+      });
+    }
+
+    async function init() {
+      const existing = await dbGetAll();
+      if (existing.length === 0) {
+        await dbPutMany(SEED_ITEMS);
+        items = await dbGetAll();
+      } else {
+        items = existing;
+      }
+      setActiveTab('wishlist');
+    }
+
+    init();
   </script>
 </body>
 </html>
